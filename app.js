@@ -3204,14 +3204,41 @@ function renderAdminStudents() {
     const data = loadData();
     const student = data.students.find((item) => item.id === editingStudentId);
     if (!student) return closeModal('editStudentModal');
+    const previousStudentId = student.id;
+    const nextStudentId = document.getElementById('editStudentId').value.trim().toUpperCase();
     const password = document.getElementById('editStudentPassword').value;
     const photoFile = document.getElementById('editStudentPhoto').files[0];
+    if (!nextStudentId) return showErrorModal('Student ID is required.');
+    if (data.students.some((item) => item !== student && item.id.toLowerCase() === nextStudentId.toLowerCase())) {
+      return showErrorModal('That student ID already exists.');
+    }
     if (password && password.length < 6) return showErrorModal('Password must be at least 6 characters.');
     if (photoFile && !photoFile.type.startsWith('image/')) return showErrorModal('Choose a valid image file.');
     try {
       let photoDataUrl = student.photoDataUrl || '';
       if (photoFile) photoDataUrl = await compressImageFile(photoFile, 400);
       if (password && student._uid && window.PortalSync) await window.PortalSync.setUserPassword(student._uid, password);
+      if (previousStudentId !== nextStudentId) {
+        student.id = nextStudentId;
+        (data.academicResults || []).forEach((result) => {
+          if (result.studentId === previousStudentId) result.studentId = nextStudentId;
+        });
+        (data.cbtResults || []).forEach((result) => {
+          if (result.studentId === previousStudentId) result.studentId = nextStudentId;
+        });
+        (data.activities || []).forEach((activity) => {
+          if (activity.userId === previousStudentId) activity.userId = nextStudentId;
+        });
+        (data.notifications || []).forEach((notice) => {
+          if (notice.recipientId === previousStudentId) notice.recipientId = nextStudentId;
+        });
+        Object.keys(data.reportDetails || {}).forEach((key) => {
+          if (!key.startsWith(previousStudentId + '|')) return;
+          data.reportDetails[nextStudentId + key.slice(previousStudentId.length)] = data.reportDetails[key];
+          delete data.reportDetails[key];
+        });
+        editingStudentId = nextStudentId;
+      }
       student.name = document.getElementById('editStudentName').value.trim();
       student.className = document.getElementById('editStudentClass').value;
       student.dateOfBirth = document.getElementById('editStudentDateOfBirth').value;
