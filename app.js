@@ -954,7 +954,7 @@ function initializeStudentNotifications() {
   }
 }
 
-function showSavedNotification(message) {
+function showDatabaseNotification(message, state) {
   let notification = document.getElementById('databaseSavedNotification');
   if (!notification) {
     notification = document.createElement('div');
@@ -974,12 +974,33 @@ function showSavedNotification(message) {
     document.body.appendChild(notification);
   }
 
+  const icon = notification.querySelector('.database-saved-icon');
+  icon.innerHTML = state === 'saving'
+    ? '<span class="database-saving-spinner" aria-hidden="true"></span>'
+    : state === 'error'
+      ? '!'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
   notification.querySelector('.database-saved-label').textContent = message;
+  notification.classList.toggle('is-saving', state === 'saving');
+  notification.classList.toggle('is-error', state === 'error');
   notification.classList.add('is-visible');
   clearTimeout(showSavedNotification.timer);
+  if (state === 'saving') return;
   showSavedNotification.timer = setTimeout(() => {
     notification.classList.remove('is-visible');
-  }, 3000);
+  }, state === 'error' ? 5000 : 3000);
+}
+
+function showSavingNotification(message) {
+  showDatabaseNotification(message, 'saving');
+}
+
+function showSavedNotification(message) {
+  showDatabaseNotification(message, 'saved');
+}
+
+function showSaveErrorNotification(message) {
+  showDatabaseNotification(message, 'error');
 }
 
 function showErrorModal(message) {
