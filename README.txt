@@ -51,7 +51,8 @@ Supabase setup
    Then add your sessions in Admin -> Settings -> Academic Sessions.
 2. Deploy supabase-function/manage-users.ts as an Edge Function named exactly
    manage-users. The function uses Supabase server environment secrets; never
-   expose the service-role key in browser code.
+   expose the service-role key in browser code. Redeploy this function after
+   updating its source; student ID changes update the student's Auth email too.
 3. Sign in at admin-login.html with ADMIN101 and its Supabase Auth password.
 
 If login fails, check the Supabase Auth user email and the Response body of the
