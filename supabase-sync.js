@@ -31,7 +31,6 @@
   let dirty = false;
   let running = false;
   let pushErrors = [];
-  let loadingTimer = null;
 
   /* ---------------------------------------------------------------- helpers */
   const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -104,21 +103,31 @@
       el = document.createElement('div');
       el.id = 'pagePreloader';
       el.className = 'page-preloader';
-      el.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span>Loading...</span>`;
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span class="page-preloader-message">Loading...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
+      el.querySelector('.page-preloader-retry').addEventListener('click', () => window.location.reload());
       document.body.appendChild(el);
     }
     el.classList.add('is-visible');
-    clearTimeout(loadingTimer);
-    loadingTimer = setTimeout(() => {
-      if (typeof navigator === 'undefined' || navigator.onLine !== false) hideLoading();
-    }, 3000);
+    el.setAttribute('aria-hidden', 'false');
+  }
+  function showLoadingError(message) {
+    const el = document.getElementById('pagePreloader');
+    if (!el) return;
+    el.querySelector('.page-preloader-message').textContent = 'Data could not be loaded.';
+    const details = el.querySelector('.page-preloader-error');
+    details.textContent = message;
+    details.hidden = false;
+    el.querySelector('.page-preloader-retry').hidden = false;
   }
   function hideLoading() {
     if (typeof document === 'undefined') return;
-    clearTimeout(loadingTimer);
-    loadingTimer = null;
     const el = document.getElementById('pagePreloader');
-    if (el) el.classList.remove('is-visible');
+    if (el) {
+      el.classList.remove('is-visible');
+      el.setAttribute('aria-hidden', 'true');
+    }
   }
 
   function clearLocal() {
@@ -239,7 +248,7 @@
 
       const { data: profile, error: profileError } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
       if (profileError) {
-        toast('Database fetch failed. Profile data could not be loaded, and no data was saved to the database. ' + profileError.message);
+        showLoadingError(connectionErrorMessage(profileError) || profileError.message);
         return false;
       }
       if (!profile) { await sb.auth.signOut(); clearLocal(); goLogin(expectedRole); return false; }
@@ -284,22 +293,22 @@
         grab('academic_sessions', fetchAll('academic_sessions', '*', 'id'))
       ]);
 
+      if (failures.length) {
+        showLoadingError('Some data could not be loaded: ' + failures.join('; '));
+        return false;
+      }
+
       const built = buildData(raw);
       ctx = built.ctx;
       localStorage.setItem(CACHE_KEY, JSON.stringify(built.data));
       localStorage.setItem(SESSION_KEY, JSON.stringify({ role: expectedRole, id: String(profile.user_code).toUpperCase() }));
       snapshot = clone(built.data);
-      if (failures.length) {
-        toast('Database fetch failed. Some data could not be loaded, and no data was saved to the database. ' + failures.join('; '));
-      }
+      hideLoading();
       return true;
     } catch (error) {
       console.error(error);
-      toast('Database fetch failed. Data could not be loaded, and no data was saved to the database. '
-        + (connectionErrorMessage(error) || error.message));
+      showLoadingError(connectionErrorMessage(error) || error.message || String(error));
       return false;
-    } finally {
-      hideLoading();
     }
   }
 
