@@ -310,27 +310,40 @@ function applyCompanyBranding() {
 
 document.addEventListener('DOMContentLoaded', startPortalApp);
 
+let portalStartupInProgress = false;
+let portalInvalidListenerAttached = false;
+
 async function startPortalApp() {
-  applyCompanyBranding();
-  document.addEventListener('invalid', (event) => {
-    event.preventDefault();
-    const field = event.target;
-    const form = field.form;
-    let message = field.validationMessage;
-    if (form?.matches('[data-login-form]') && field.validity.valueMissing) {
-      const label = [...form.querySelectorAll('label')].find((item) => item.htmlFor === field.id);
-      message = `Please enter your ${label?.textContent.trim() || field.name}.`;
+  if (portalStartupInProgress) return;
+  portalStartupInProgress = true;
+  try {
+    applyCompanyBranding();
+    if (!portalInvalidListenerAttached) {
+      document.addEventListener('invalid', (event) => {
+        event.preventDefault();
+        const field = event.target;
+        const form = field.form;
+        let message = field.validationMessage;
+        if (form?.matches('[data-login-form]') && field.validity.valueMissing) {
+          const label = [...form.querySelectorAll('label')].find((item) => item.htmlFor === field.id);
+          message = `Please enter your ${label?.textContent.trim() || field.name}.`;
+        }
+        showErrorModal(message);
+      }, true);
+      portalInvalidListenerAttached = true;
     }
-    showErrorModal(message);
-  }, true);
-  if (window.PortalSync) {
-    const ready = await window.PortalSync.boot(document.body.dataset.page || 'landing');
-    if (!ready) return;
+    if (window.PortalSync) {
+      const ready = await window.PortalSync.boot(document.body.dataset.page || 'landing');
+      if (!ready) return;
+    }
+    ensureData();
+    if (window.PortalSync) window.PortalSync.markReady();
+    initPortalApp();
+  } finally {
+    portalStartupInProgress = false;
   }
-  ensureData();
-  if (window.PortalSync) window.PortalSync.markReady();
-  initPortalApp();
 }
+window.startPortalApp = startPortalApp;
 
 function ensureData() {
   const saved = localStorage.getItem('schoolPortalData');
@@ -536,7 +549,22 @@ function attachGlobalActions() {
       preloader.setAttribute('role', 'status');
       preloader.setAttribute('aria-live', 'polite');
       preloader.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span class="page-preloader-message">Loading...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
-      preloader.querySelector('.page-preloader-retry').addEventListener('click', () => window.location.reload());
+      preloader.querySelector('.page-preloader-retry').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        button.textContent = 'Retrying...';
+        try {
+          await window.startPortalApp();
+        } catch (error) {
+          console.error(error);
+          const details = preloader.querySelector('.page-preloader-error');
+          details.textContent = error && error.message ? error.message : String(error);
+          details.hidden = false;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Retry loading';
+        }
+      });
       document.body.appendChild(preloader);
     }
     preloader.classList.add('is-visible');
