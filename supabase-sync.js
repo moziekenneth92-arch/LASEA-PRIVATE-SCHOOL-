@@ -8,7 +8,7 @@
      same shape app.js already uses (localStorage "schoolPortalData").
    - Whenever app.js calls saveData(), queuePush() compares the new data with
      what is on the server and sends only the differences to Supabase.
-   - Creating or deleting student/teacher accounts goes through the
+   - Creating/deleting accounts and changing student IDs go through the
      "manage-users" Edge Function (the browser is not allowed to do that itself).
 
    Load order on every page:  supabase-js CDN -> supabase-config.js -> supabase-sync.js -> app.js
@@ -586,6 +586,25 @@
   const classId = (name) => { const row = ctx.classByKey.get(ckey(name)); return row ? row.id : null; };
   const subjectId = (name) => { const row = ctx.subjectByKey.get(lower(name)); return row ? row.id : null; };
   const uidOf = (code) => { const row = ctx.profileByCode.get(String(code || '').toUpperCase()); return row ? row.id : null; };
+  function replaceStudentCode(data, previousCode, nextCode) {
+    ['academicResults', 'cbtResults'].forEach((key) => {
+      (data[key] || []).forEach((record) => {
+        if (record.studentId === previousCode) record.studentId = nextCode;
+      });
+    });
+    (data.activities || []).forEach((activity) => {
+      if (activity.userId === previousCode) activity.userId = nextCode;
+    });
+    (data.notifications || []).forEach((notice) => {
+      if (notice.recipientId === previousCode) notice.recipientId = nextCode;
+    });
+    const details = data.reportDetails || {};
+    Object.keys(details).forEach((key) => {
+      if (!key.startsWith(previousCode + '|')) return;
+      details[nextCode + key.slice(previousCode.length)] = details[key];
+      delete details[key];
+    });
+  }
 
   async function uploadPhoto(uid, dataUrl) {
     const blob = await (await fetch(dataUrl)).blob();
@@ -644,6 +663,21 @@
     const step = async (label, fn) => { try { await fn(); } catch (e) { errors.push(label + ' - ' + e.message); } };
     const inactiveSet = (list) => new Set((list || []).map((n) => ckey(n)));
     const isAdmin = lower(me && me.role) === 'admin';
+    const nextStudentUids = new Map((next.students || [])
+      .filter((student) => student._uid)
+      .map((student) => [String(student.id || '').toUpperCase(), student._uid]));
+    const uidForStudentCode = (code) => {
+      const normalized = String(code || '').toUpperCase();
+      return nextStudentUids.get(normalized) || uidOf(code);
+    };
+    const resultIdentityKey = (result) => [
+      uidForStudentCode(result.studentId) || result.studentId,
+      result.term, result.session, result.subject
+    ].join('|');
+    const cbtIdentityKey = (result) => [
+      uidForStudentCode(result.studentId) || result.studentId,
+      result.testId
+    ].join('|');
 
     /* 1. classes, subjects and settings that were added or switched on/off */
     await step('classes', async () => {
@@ -738,8 +772,8 @@
 
     /* 2. deletions that depend on people (results, CBT, report sheets, questions, activity) */
     await step('delete results', async () => {
-      const nextKeys = new Set((next.academicResults || []).map(resultKey));
-      const gone = (snap.academicResults || []).filter((r) => !nextKeys.has(resultKey(r)) && r._id);
+      const nextKeys = new Set((next.academicResults || []).map(resultIdentityKey));
+      const gone = (snap.academicResults || []).filter((r) => !nextKeys.has(resultIdentityKey(r)) && r._id);
       for (let i = 0; i < gone.length; i += 100) {
         const ids = gone.slice(i, i + 100).map((r) => r._id);
         await must(sb.from('academic_results').delete().in('id', ids), 'delete results');
@@ -747,8 +781,8 @@
       }
     });
     await step('delete CBT results', async () => {
-      const nextKeys = new Set((next.cbtResults || []).map(cbtKey));
-      const gone = (snap.cbtResults || []).filter((r) => !nextKeys.has(cbtKey(r)) && r._id);
+      const nextKeys = new Set((next.cbtResults || []).map(cbtIdentityKey));
+      const gone = (snap.cbtResults || []).filter((r) => !nextKeys.has(cbtIdentityKey(r)) && r._id);
       for (let i = 0; i < gone.length; i += 100) {
         const ids = gone.slice(i, i + 100).map((r) => r._id);
         await must(sb.from('cbt_results').delete().in('id', ids), 'delete CBT results');
@@ -756,8 +790,14 @@
       }
     });
     await step('delete report details', async () => {
+      const nextKeys = new Set(Object.keys(next.reportDetails || {}).map((key) => {
+        const [code, term, session] = key.split('|');
+        return [uidForStudentCode(code) || code, term, session].join('|');
+      }));
       for (const key of Object.keys(snap.reportDetails || {})) {
-        if (!(next.reportDetails || {})[key] && snap.reportDetails[key]._id) {
+        const [code, term, session] = key.split('|');
+        const identity = [uidOf(code) || code, term, session].join('|');
+        if (!nextKeys.has(identity) && snap.reportDetails[key]._id) {
           await must(sb.from('report_details').delete().eq('id', snap.reportDetails[key]._id), 'delete report details');
           delete snap.reportDetails[key];
         }
@@ -793,9 +833,12 @@
     /* 3. people: remove, create, update */
     for (const role of ['students', 'teachers']) {
       const singular = role === 'students' ? 'student' : 'teacher';
-      const nextIds = new Set((next[role] || []).map((u) => u.id));
+      const nextUsers = next[role] || [];
       for (const old of [...(snap[role] || [])]) {
-        if (nextIds.has(old.id)) continue;
+        const stillExists = nextUsers.some((user) => old._uid
+          ? user._uid === old._uid
+          : user.id === old.id);
+        if (stillExists) continue;
         await step('delete ' + singular + ' ' + old.id, async () => {
           const uid = old._uid || uidOf(old.id);
           if (uid) {
@@ -807,9 +850,10 @@
         });
       }
 
-      const snapIds = new Set((snap[role] || []).map((u) => u.id));
-      for (const user of next[role] || []) {
-        if (snapIds.has(user.id)) continue;
+      const snapIds = new Set((snap[role] || []).map((user) => user.id));
+      const snapUids = new Set((snap[role] || []).map((user) => user._uid).filter(Boolean));
+      for (const user of nextUsers) {
+        if ((user._uid && snapUids.has(user._uid)) || (!user._uid && snapIds.has(user.id))) continue;
         await step('create ' + singular + ' ' + user.id, async () => {
           const body = {
             action: 'create', role: singular, user_code: user.id, email: toEmail(user.id),
@@ -829,6 +873,7 @@
           if (String(entry.photoDataUrl || '').startsWith('data:')) entry.photoDataUrl = '';
           snap[role].push(entry);
           snapIds.add(user.id);
+          snapUids.add(uid);
           if (String(user.photoDataUrl || '').startsWith('data:')) {
             const url = await uploadPhoto(uid, user.photoDataUrl);
             await must(sb.from('profiles').update({ photo_url: url }).eq('id', uid), 'save photo');
@@ -839,10 +884,28 @@
         });
       }
 
-      for (const user of next[role] || []) {
-        const old = (snap[role] || []).find((u) => u.id === user.id);
+      for (const user of nextUsers) {
+        const old = (snap[role] || []).find((entry) => user._uid
+          ? entry._uid === user._uid
+          : entry.id === user.id);
         if (!old || !old._uid || patch.uids[user.id]) continue;
         await step('update ' + singular + ' ' + user.id, async () => {
+          if (user.id !== old.id) {
+            if (singular !== 'student') throw new Error('Changing teacher IDs is not supported.');
+            const { error } = await sb.functions.invoke('manage-users', {
+              body: { action: 'update_user_code', user_id: old._uid, user_code: user.id, email: toEmail(user.id) }
+            });
+            if (error) throw new Error(await functionError(error));
+            const previousCode = old.id;
+            const profile = ctx.profileById.get(old._uid);
+            ctx.profileByCode.delete(previousCode);
+            if (profile) {
+              profile.user_code = user.id;
+              ctx.profileByCode.set(user.id, profile);
+            }
+            replaceStudentCode(snap, previousCode, user.id);
+            old.id = user.id;
+          }
           const changes = {};
           if (user.name !== old.name) changes.full_name = user.name;
           if (capStatus(user.status) !== capStatus(old.status)) changes.status = capStatus(user.status);
