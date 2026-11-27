@@ -1405,6 +1405,18 @@ textarea:focus {
   visibility: visible;
 }
 
+.database-saved-notification.is-saving {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.database-saved-notification.is-error {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 .database-saved-icon {
   display: grid;
   flex: 0 0 28px;
@@ -1416,10 +1428,31 @@ textarea:focus {
   color: #fff;
 }
 
+.database-saved-notification.is-saving .database-saved-icon {
+  background: #2563eb;
+}
+
+.database-saved-notification.is-error .database-saved-icon {
+  background: #dc2626;
+}
+
 .database-saved-icon svg {
   display: block;
   width: 17px;
   height: 17px;
+}
+
+.database-saving-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgb(255 255 255 / 45%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: database-saving-spin 0.7s linear infinite;
+}
+
+@keyframes database-saving-spin {
+  to { transform: rotate(360deg); }
 }
 
 .database-saved-label {
