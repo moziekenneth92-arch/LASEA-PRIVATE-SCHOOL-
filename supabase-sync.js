@@ -106,9 +106,30 @@
       el.setAttribute('role', 'status');
       el.setAttribute('aria-live', 'polite');
       el.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span class="page-preloader-message">Loading...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
-      el.querySelector('.page-preloader-retry').addEventListener('click', () => window.location.reload());
+      el.querySelector('.page-preloader-retry').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        button.textContent = 'Retrying...';
+        try {
+          await window.startPortalApp();
+        } catch (error) {
+          console.error(error);
+          showLoadingError(error && error.message ? error.message : String(error));
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Retry loading';
+        }
+      });
       document.body.appendChild(el);
     }
+    el.querySelector('.page-preloader-message').textContent = 'Loading...';
+    const details = el.querySelector('.page-preloader-error');
+    details.textContent = '';
+    details.hidden = true;
+    const retryButton = el.querySelector('.page-preloader-retry');
+    retryButton.disabled = false;
+    retryButton.textContent = 'Retry loading';
+    retryButton.hidden = true;
     el.classList.add('is-visible');
     el.setAttribute('aria-hidden', 'false');
   }
