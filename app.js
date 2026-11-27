@@ -535,15 +535,12 @@ function attachGlobalActions() {
       preloader.className = 'page-preloader';
       preloader.setAttribute('role', 'status');
       preloader.setAttribute('aria-live', 'polite');
-      preloader.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span>Loading...</span>`;
+      preloader.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span class="page-preloader-message">Loading...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
+      preloader.querySelector('.page-preloader-retry').addEventListener('click', () => window.location.reload());
       document.body.appendChild(preloader);
     }
     preloader.classList.add('is-visible');
     preloader.setAttribute('aria-hidden', 'false');
-    clearTimeout(showPagePreloader.timer);
-    showPagePreloader.timer = setTimeout(() => {
-      if (navigator.onLine !== false) preloader.classList.remove('is-visible');
-    }, 3000);
   };
 
   document.addEventListener('click', (event) => {
