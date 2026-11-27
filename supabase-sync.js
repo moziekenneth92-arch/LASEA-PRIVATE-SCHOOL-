@@ -516,6 +516,7 @@
   function queuePush() {
     pushErrors = [];
     dirty = true;
+    if (typeof showSavingNotification === 'function') showSavingNotification('Saving to database...');
     if (!running) runPush();
   }
 
@@ -524,24 +525,35 @@
     try {
       while (dirty) {
         dirty = false;
-        if (!snapshot || !ctx) break;
+        if (!snapshot || !ctx) throw new Error('Database sync is not ready. Refresh the page and try again.');
         let next;
-        try { next = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { break; }
-        if (!next) break;
+        try {
+          next = JSON.parse(localStorage.getItem(CACHE_KEY));
+        } catch (error) {
+          throw new Error('Could not read portal data for database sync: ' + error.message);
+        }
+        if (!next) throw new Error('No portal data is available to sync.');
         const result = await pushChanges(snapshot, next);
         pushErrors = result.errors;
         patchCache(result.patch);
         if (result.errors.length) {
           console.error('Save problems:', result.errors);
+          if (typeof showSaveErrorNotification === 'function') showSaveErrorNotification('Not saved in database.');
           toast('Not saved in database: ' + result.errors[0]);
+        } else if (dirty) {
+          if (typeof showSavingNotification === 'function') showSavingNotification('Saving to database...');
         } else {
           if (typeof showSavedNotification === 'function') showSavedNotification('Saved in database.');
           else console.info('Saved in database.');
         }
       }
     } catch (error) {
+      const message = error && error.message ? error.message : String(error);
+      dirty = false;
+      pushErrors = [message];
       console.error(error);
-      toast('Not saved in database: ' + error.message);
+      if (typeof showSaveErrorNotification === 'function') showSaveErrorNotification('Not saved in database.');
+      toast('Not saved in database: ' + message);
     } finally {
       running = false;
     }
