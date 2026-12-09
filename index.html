@@ -3,77 +3,411 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111111" />
     <title>Bluship Media Group | School Portal</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <link rel="stylesheet" href="style.css" />
+    <style>
+      body.landing-page {
+        min-height: 100vh;
+        margin: 0;
+        color: #171717;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.96), transparent 58%),
+          linear-gradient(145deg, #f8f8f8, #e9e9e9);
+      }
+
+      .welcome-shell {
+        display: flex;
+        min-height: 100vh;
+        flex-direction: column;
+      }
+
+      .welcome-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: min(1120px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 28px 0;
+      }
+
+      .welcome-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #171717;
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+
+      .welcome-brand img {
+        width: 40px;
+        height: 40px;
+      }
+
+      .welcome-label {
+        color: #737373;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .welcome-main {
+        display: grid;
+        flex: 1;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .role-dialog {
+        width: min(100%, 980px);
+        padding: clamp(28px, 6vw, 64px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04);
+        opacity: 0;
+        transform: translateY(28px) scale(0.97);
+        transition: opacity 650ms ease, transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+      }
+
+      .role-dialog[hidden] {
+        display: none;
+      }
+
+      .role-dialog.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      .role-heading {
+        max-width: 600px;
+        margin: 0 auto 38px;
+        text-align: center;
+      }
+
+      .role-eyebrow {
+        display: inline-block;
+        margin-bottom: 14px;
+        color: #777;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .role-heading h1 {
+        margin: 0;
+        color: #141414;
+        font-size: clamp(34px, 5vw, 56px);
+        font-weight: 750;
+        letter-spacing: -0.065em;
+        line-height: 1.05;
+      }
+
+      .role-heading p {
+        margin: 14px 0 0;
+        color: #696969;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      .role-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .role-card {
+        display: flex;
+        min-height: 218px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 25px;
+        border: 1px solid #e6e6e6;
+        border-radius: 18px;
+        background: #fff;
+        transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+      }
+
+      .role-card:hover {
+        transform: translateY(-5px);
+        border-color: #bdbdbd;
+        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.08);
+      }
+
+      .role-number {
+        color: #a0a0a0;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+      }
+
+      .role-card h2 {
+        margin: 19px 0 9px;
+        color: #171717;
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      .role-card p {
+        flex: 1;
+        margin: 0 0 22px;
+        color: #737373;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .role-login {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        border: 1px solid #171717;
+        border-radius: 9px;
+        background: #171717;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color 180ms ease, transform 180ms ease;
+      }
+
+      .role-login:hover {
+        transform: translateY(-1px);
+        background: #393939;
+      }
+
+      .welcome-footer {
+        padding: 18px 24px 24px;
+        color: #777;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .brand-splash {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: rgba(15, 15, 15, 0.62);
+        backdrop-filter: blur(8px);
+        opacity: 1;
+        transition: opacity 500ms ease, visibility 500ms ease;
+      }
+
+      .brand-splash.is-leaving {
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      .splash-card {
+        display: grid;
+        justify-items: center;
+        gap: 20px;
+        width: min(100%, 520px);
+        min-height: 270px;
+        align-content: center;
+        padding: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 26px;
+        background: linear-gradient(155deg, #303030, #161616);
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.45);
+        color: #fff;
+        animation: splash-pop 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      .splash-card img {
+        width: 82px;
+        height: 82px;
+        padding: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .splash-title {
+        min-height: 1.25em;
+        font-size: clamp(20px, 4vw, 30px);
+        font-weight: 750;
+        letter-spacing: 0.025em;
+        text-align: center;
+      }
+
+      .splash-title::after {
+        display: inline-block;
+        width: 2px;
+        height: 1em;
+        margin-left: 5px;
+        background: currentColor;
+        content: "";
+        vertical-align: -0.12em;
+        animation: caret-blink 750ms steps(2, start) infinite;
+      }
+
+      @keyframes splash-pop {
+        from { opacity: 0; transform: translateY(18px) scale(0.9); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes caret-blink {
+        to { visibility: hidden; }
+      }
+
+      @media (max-width: 720px) {
+        .welcome-header {
+          width: calc(100% - 36px);
+          padding: 20px 0;
+        }
+
+        .welcome-label {
+          font-size: 10px;
+          letter-spacing: 0.1em;
+        }
+
+        .welcome-main {
+          padding: 16px;
+        }
+
+        .role-dialog {
+          padding: 30px 22px;
+          border-radius: 22px;
+        }
+
+        .role-heading {
+          margin-bottom: 25px;
+        }
+
+        .role-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .role-card {
+          min-height: 0;
+          padding: 20px;
+        }
+
+        .role-card h2 {
+          margin: 12px 0 5px;
+        }
+
+        .role-card p {
+          margin-bottom: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .role-dialog,
+        .role-card,
+        .role-login,
+        .brand-splash {
+          transition: none;
+        }
+
+        .splash-card {
+          animation-duration: 1ms;
+        }
+      }
+    </style>
   </head>
   <body class="landing-page">
-    <header class="site-header">
-      <div class="container nav-bar">
-        <a class="brand" href="index.html"><img class="brand-logo" src="logo.svg" alt="" /><span>Bluship Media Group</span></a>
-      </div>
-    </header>
+    <div class="welcome-shell">
+      <header class="welcome-header">
+        <a class="welcome-brand" href="index.html">
+          <img src="logo.svg" alt="" />
+          <span>Bluship Media Group</span>
+        </a>
+        <span class="welcome-label">School Portal</span>
+      </header>
 
-    <main>
-      <section id="portal" class="portal-section">
-        <div class="container">
-          <div class="section-heading">
-            <span class="eyebrow">Portal access</span>
-            <h2>Select your portal</h2>
-            <p>Choose the portal you want to access.</p>
+      <main class="welcome-main">
+        <section
+          id="role-dialog"
+          class="role-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="role-title"
+          hidden
+        >
+          <div class="role-heading">
+            <span class="role-eyebrow">Portal access</span>
+            <h1 id="role-title" tabindex="-1">Choose your role</h1>
+            <p>Select your role to continue to the school portal.</p>
           </div>
 
-          <div class="portal-grid">
-            <article class="portal-card">
-              <span class="portal-tag">STUDENT PORTAL</span>
-              <p>Access student records, results, profile, and CBT assessments.</p>
-              <a href="student-login.html" class="btn btn-primary">Login as Student</a>
+          <div class="role-grid">
+            <article class="role-card">
+              <span class="role-number">01 / PORTAL</span>
+              <h2>TEACHER</h2>
+              <p>Manage your classes, subjects, scores, and assessments.</p>
+              <a class="role-login" href="teacher-login.html">LOGIN</a>
             </article>
-
-            <article class="portal-card">
-              <span class="portal-tag">TEACHER PORTAL</span>
-              <p>Manage classes, subjects, scores, and CBT questions for your team.</p>
-              <a href="teacher-login.html" class="btn btn-primary">Login as Teacher</a>
+            <article class="role-card">
+              <span class="role-number">02 / PORTAL</span>
+              <h2>STUDENT</h2>
+              <p>View your results, academic records, and CBT assessments.</p>
+              <a class="role-login" href="student-login.html">LOGIN</a>
             </article>
-
-            <article class="portal-card">
-              <span class="portal-tag">ADMIN PORTAL</span>
-              <p>Manage the full school system, records, monitoring, and settings.</p>
-              <a href="admin-login.html" class="btn btn-primary">Login as Admin</a>
+            <article class="role-card">
+              <span class="role-number">03 / PORTAL</span>
+              <h2>ADMIN</h2>
+              <p>Manage school records, academic activity, and portal settings.</p>
+              <a class="role-login" href="admin-login.html">LOGIN</a>
             </article>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
 
-    <footer id="contact" class="site-footer">
-      <div class="container footer-grid">
-        <div>
-          <h3>Bluship Media Group</h3>
-          <p>Portal access for students, teachers, and administrators.</p>
-        </div>
-        <div>
-          <h4>Portal</h4>
-          <ul>
-            <li><a href="student-login.html">Student</a></li>
-            <li><a href="teacher-login.html">Teacher</a></li>
-            <li><a href="admin-login.html">Admin</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <ul>
-            <li><a href="mailto:blushipmediagroup@gmail.com">blushipmediagroup@gmail.com</a></li>
-            <li><a href="tel:07015677816">07015677816</a></li>
-            <li>Lagos, Nigeria</li>
-          </ul>
-        </div>
-      </div>
-      <div class="container footer-bottom">
-        <p>© 2026 Bluship Media Group. All rights reserved.</p>
-      </div>
-    </footer>
+      <footer class="welcome-footer">
+        &copy; 2026 Bluship Media Group. All rights reserved.
+      </footer>
+    </div>
 
+    <div id="brand-splash" class="brand-splash" aria-label="Bluship Media Group">
+      <div class="splash-card">
+        <img src="logo-white.svg" alt="" />
+        <strong id="splash-title" class="splash-title" aria-hidden="true"></strong>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener('load', function () {
+        var splash = document.getElementById('brand-splash');
+        var splashTitle = document.getElementById('splash-title');
+        var brandName = 'Bluship Media Group';
+        var characterIndex = 0;
+
+        var typingInterval = window.setInterval(function () {
+          splashTitle.textContent += brandName.charAt(characterIndex);
+          characterIndex += 1;
+          if (characterIndex >= brandName.length) {
+            window.clearInterval(typingInterval);
+          }
+        }, 105);
+
+        window.setTimeout(function () {
+          var dialog = document.getElementById('role-dialog');
+          var title = document.getElementById('role-title');
+
+          splash.classList.add('is-leaving');
+          splash.setAttribute('aria-hidden', 'true');
+          dialog.hidden = false;
+          window.requestAnimationFrame(function () {
+            dialog.classList.add('is-visible');
+            title.focus();
+          });
+        }, 5000);
+      }, { once: true });
+    </script>
     <script src="app.js"></script>
   </body>
 </html>
