@@ -1093,14 +1093,15 @@
         const old = (snap.reportDetails || {})[key];
         const comparable = (v) => JSON.stringify([intOrNull(v.daysPresent), v.teacherRemark || '', v.headRemark || '', v.affective || {}, v.psychomotor || {}]);
         if (old && comparable(old) === comparable(value)) continue;
-        if (old && old._id) {
-          await must(sb.from('report_details').update(row).eq('id', old._id), 'update report details');
-          snap.reportDetails[key] = { ...clone(value), _id: old._id };
-        } else {
-          const rows = await must(sb.from('report_details').insert(row).select('id'), 'save report details');
-          snap.reportDetails = snap.reportDetails || {};
-          snap.reportDetails[key] = { ...clone(value), _id: rows[0].id };
-        }
+        const rows = await must(
+          sb.from('report_details')
+            .upsert(row, { onConflict: 'student_id,term,session' })
+            .select('id'),
+          'save report details'
+        );
+        if (!rows || !rows[0]) throw new Error('database did not return the saved report details ID');
+        snap.reportDetails = snap.reportDetails || {};
+        snap.reportDetails[key] = { ...clone(value), _id: rows[0].id };
       }
       for (const key of Object.keys(next.reportMeta || {})) {
         const [cls, term, session] = key.split('|');
