@@ -3,8 +3,17 @@ FILE LAYOUT (flat)
 Every web page and asset sits in the project root, so nothing depends on sub-folders.
 Pages are prefixed by role: student-*.html, teacher-*.html, admin-*.html.
 Entry pages: index.html (home) and login.html (role picker).
-Assets in root: style.css, app.js, supabase-config.js, supabase-sync.js, logo.svg, logo-white.svg.
+Assets in root: style.css, app.js, spa-navigation.js, supabase-config.js, supabase-sync.js, logo.svg, logo-white.svg.
 sql/ and supabase-function/ are setup files for Supabase only; the website does not load them.
+
+Client-side navigation
+----------------------
+React 18 powers in-app navigation across the existing Admin, Teacher, and Student
+pages. Internal .html links update the URL and page without a full reload; browser
+Back and Forward continue to work. React is loaded from jsDelivr, so the browser
+needs internet access. Serve the files over HTTP/HTTPS; opening HTML files directly
+with file:// keeps the legacy full-page navigation because browsers block the
+fetches needed by the client-side router.
 
 SCHOOL PORTAL - SUPABASE SETUP
 ==============================
