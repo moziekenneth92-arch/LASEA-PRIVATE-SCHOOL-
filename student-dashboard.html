@@ -35,6 +35,14 @@
         </header>
 
         <div class="content">
+          <section class="card smart-actions-card" aria-labelledby="studentSmartActionsTitle">
+            <div class="card-header">
+              <div><h3 id="studentSmartActionsTitle">Your next steps</h3><p>Helpful reminders generated from your subjects, results, and notifications.</p></div>
+              <span class="smart-actions-badge">Updated from portal data</span>
+            </div>
+            <div id="studentSmartActions" class="smart-actions-list" aria-live="polite"></div>
+          </section>
+
           <div class="stats-grid">
             <div class="stat-card">
               <div class="small-label">Subjects</div>
@@ -88,6 +96,45 @@
                 </thead>
                 <tbody id="recentCbtResults"></tbody>
               </table>
+            </div>
+          </section>
+
+          <section class="dashboard-grid">
+            <div class="card">
+              <div class="card-header"><h3>Academic Summary</h3></div>
+              <div class="list">
+                <div class="list-item"><span>Results Recorded</span><strong id="studentResultCount">0</strong></div>
+                <div class="list-item"><span>Highest Subject Score</span><strong id="studentHighestScore">—</strong></div>
+                <div class="list-item"><span>Current Session</span><strong id="studentCurrentSession">Not set</strong></div>
+                <div class="list-item"><span>Unread Notifications</span><strong id="studentUnreadCount">0</strong></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>Quick Actions</h3></div>
+              <div class="quick-grid dashboard-quick-grid">
+                <a class="quick-action" href="student-subjects.html"><strong>View</strong><span>Subjects</span></a>
+                <a class="quick-action" href="student-cbt.html"><strong>Take</strong><span>CBT Test</span></a>
+                <a class="quick-action" href="student-cbt-result.html"><strong>Review</strong><span>CBT Results</span></a>
+                <a class="quick-action" href="student-academic-results.html"><strong>Open</strong><span>Report Card</span></a>
+              </div>
+            </div>
+          </section>
+
+          <section class="dashboard-grid">
+            <div class="table-card">
+              <div class="card-header"><h3>Best Subject Performance</h3><a class="text-link" href="student-academic-results.html">View report</a></div>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Subject</th><th>Total</th><th>Grade</th></tr></thead>
+                  <tbody id="studentSubjectPerformance"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>Latest Notifications</h3></div>
+              <div id="studentNotifications" class="list"></div>
             </div>
           </section>
         </div>
