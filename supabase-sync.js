@@ -105,7 +105,7 @@
       el.className = 'page-preloader';
       el.setAttribute('role', 'status');
       el.setAttribute('aria-live', 'polite');
-      el.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span class="page-preloader-message">Loading...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
+      el.innerHTML = `<div class="page-preloader-brand"><img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><strong>Bluship Media Group</strong></div><span class="page-preloader-message">Loading your portal...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
       el.querySelector('.page-preloader-retry').addEventListener('click', async (event) => {
         const button = event.currentTarget;
         button.disabled = true;
@@ -122,7 +122,8 @@
       });
       document.body.appendChild(el);
     }
-    el.querySelector('.page-preloader-message').textContent = 'Loading...';
+    setPageLoadingState(true);
+    el.querySelector('.page-preloader-message').textContent = 'Loading your portal...';
     const details = el.querySelector('.page-preloader-error');
     details.textContent = '';
     details.hidden = true;
@@ -133,6 +134,21 @@
     el.classList.add('is-visible');
     el.setAttribute('aria-hidden', 'false');
   }
+
+  function setPageLoadingState(isLoading) {
+    document.body.classList.toggle('portal-loading', isLoading);
+    [...document.body.children].forEach((element) => {
+      if (element.id === 'pagePreloader') return;
+      if (isLoading && !element.hasAttribute('inert')) {
+        element.setAttribute('inert', '');
+        element.dataset.portalLoadingInert = 'true';
+      } else if (!isLoading && element.dataset.portalLoadingInert === 'true') {
+        element.removeAttribute('inert');
+        delete element.dataset.portalLoadingInert;
+      }
+    });
+  }
+
   function showLoadingError(message) {
     const el = document.getElementById('pagePreloader');
     if (!el) return;
@@ -149,6 +165,7 @@
       el.classList.remove('is-visible');
       el.setAttribute('aria-hidden', 'true');
     }
+    setPageLoadingState(false);
   }
 
   function clearLocal() {
