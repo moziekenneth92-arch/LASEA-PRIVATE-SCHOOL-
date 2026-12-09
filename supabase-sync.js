@@ -586,10 +586,14 @@
   }
 
   /* ------------------------------------------------------------ saving (push) */
+  const isScoreEntryPage = () => document.body.dataset.page === 'teacher-enter-scores';
+
   function queuePush() {
     pushErrors = [];
     dirty = true;
-    if (typeof showSavingNotification === 'function') showSavingNotification('Saving to database...');
+    if (!isScoreEntryPage() && typeof showSavingNotification === 'function') {
+      showSavingNotification('Saving to database...');
+    }
     if (!running) runPush();
   }
 
@@ -613,9 +617,9 @@
           console.error('Save problems:', result.errors);
           if (typeof showSaveErrorNotification === 'function') showSaveErrorNotification('Not saved in database.');
           toast('Not saved in database: ' + result.errors[0]);
-        } else if (dirty) {
+        } else if (dirty && !isScoreEntryPage()) {
           if (typeof showSavingNotification === 'function') showSavingNotification('Saving to database...');
-        } else {
+        } else if (!isScoreEntryPage()) {
           if (typeof showSavedNotification === 'function') showSavedNotification('Saved in database.');
           else console.info('Saved in database.');
         }
