@@ -15,14 +15,169 @@ const EMPTY_DATA = {
   questions: [], cbtResults: [], activities: [], notifications: []
 };
 
+let studentNotificationsCleanup = null;
+let portalStorageListenerAttached = false;
+let draftPersistenceCleanup = null;
+let globalActionsAttached = false;
+let sidebarInteractionDelegatesAttached = false;
+let landingAnimationTimeout = null;
+let landingTypingInterval = null;
+
+function navigatePortal(destination, options = {}) {
+  if (window.PortalRouter) return window.PortalRouter.navigate(destination, options);
+  if (options.replace) window.location.replace(destination);
+  else window.location.href = destination;
+}
+
+function initializeLandingPage() {
+  const splash = document.getElementById('brand-splash');
+  const splashTitle = document.getElementById('splash-title');
+  const dialog = document.getElementById('role-dialog');
+  const title = document.getElementById('role-title');
+  if (!splash || !splashTitle || !dialog || !title) return;
+
+  window.clearInterval(landingTypingInterval);
+  window.clearTimeout(landingAnimationTimeout);
+  splashTitle.textContent = '';
+  dialog.hidden = true;
+  dialog.classList.remove('is-visible');
+  splash.classList.remove('is-leaving');
+  splash.setAttribute('aria-hidden', 'false');
+  const brandName = 'Bluship Media Group';
+  let characterIndex = 0;
+  landingTypingInterval = window.setInterval(() => {
+    splashTitle.textContent += brandName.charAt(characterIndex);
+    characterIndex += 1;
+    if (characterIndex >= brandName.length) window.clearInterval(landingTypingInterval);
+  }, 105);
+  landingAnimationTimeout = window.setTimeout(() => {
+    splash.classList.add('is-leaving');
+    splash.setAttribute('aria-hidden', 'true');
+    dialog.hidden = false;
+    window.requestAnimationFrame(() => {
+      dialog.classList.add('is-visible');
+      title.focus();
+    });
+  }, 5000);
+}
+
+function initializeSidebarInteractions() {
+  const sidebar = document.querySelector('.sidebar');
+  if (!sidebar) return;
+  sidebar.id = 'portalSidebar';
+  const menuButton = sidebar.querySelector('[data-mobile-menu]');
+  if (menuButton) menuButton.setAttribute('aria-controls', sidebar.id);
+
+  let mobileButton = document.querySelector('.mobile-menu-trigger');
+  if (!mobileButton) {
+    mobileButton = document.createElement('button');
+    mobileButton.className = 'mobile-menu-trigger';
+    mobileButton.type = 'button';
+    mobileButton.textContent = '☰';
+    mobileButton.setAttribute('aria-label', 'Open navigation menu');
+    mobileButton.setAttribute('aria-expanded', 'false');
+    document.body.appendChild(mobileButton);
+  }
+  mobileButton.setAttribute('aria-controls', sidebar.id);
+  if (!document.querySelector('.mobile-menu-backdrop')) {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'mobile-menu-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(backdrop);
+  }
+
+  if (sidebarInteractionDelegatesAttached) return;
+  sidebarInteractionDelegatesAttached = true;
+  const currentElements = () => ({
+    sidebar: document.querySelector('.sidebar'),
+    menuButton: document.querySelector('.sidebar [data-mobile-menu]'),
+    mobileButton: document.querySelector('.mobile-menu-trigger'),
+    backdrop: document.querySelector('.mobile-menu-backdrop')
+  });
+  const setMenuOpen = (isOpen) => {
+    const { sidebar: currentSidebar, menuButton: currentMenuButton, mobileButton: currentMobileButton, backdrop } = currentElements();
+    if (!currentSidebar || !currentMenuButton || !currentMobileButton || !backdrop) return;
+    const isDesktop = window.matchMedia('(min-width: 981px)').matches;
+    if (isDesktop) {
+      const isCollapsed = !isOpen;
+      currentSidebar.classList.toggle('collapsed', isCollapsed);
+      currentSidebar.classList.remove('mobile-open');
+      document.body.classList.remove('mobile-menu-open');
+      backdrop.classList.remove('is-visible');
+      sessionStorage.setItem('portalSidebarCollapsed', String(isCollapsed));
+      currentMenuButton.setAttribute('aria-expanded', String(isOpen));
+      currentMenuButton.setAttribute('aria-label', isCollapsed ? 'Expand navigation' : 'Collapse navigation');
+      currentMenuButton.title = isCollapsed ? 'Expand navigation' : 'Collapse navigation';
+      currentMenuButton.textContent = isCollapsed ? '›' : '×';
+      currentMobileButton.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    currentSidebar.classList.remove('collapsed');
+    currentSidebar.classList.toggle('mobile-open', isOpen);
+    document.body.classList.toggle('mobile-menu-open', isOpen);
+    backdrop.classList.toggle('is-visible', isOpen);
+    currentMenuButton.setAttribute('aria-expanded', String(isOpen));
+    currentMenuButton.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    currentMenuButton.title = isOpen ? 'Close navigation menu' : 'Open navigation menu';
+    currentMenuButton.textContent = isOpen ? '×' : '☰';
+    currentMobileButton.setAttribute('aria-expanded', String(isOpen));
+    currentMobileButton.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+  };
+  const syncMenuForViewport = () => {
+    const currentSidebar = document.querySelector('.sidebar');
+    if (!currentSidebar) return;
+    const isDesktop = window.matchMedia('(min-width: 981px)').matches;
+    setMenuOpen(isDesktop
+      ? sessionStorage.getItem('portalSidebarCollapsed') !== 'true'
+      : currentSidebar.classList.contains('mobile-open'));
+  };
+
+  document.addEventListener('click', (event) => {
+    const { sidebar: currentSidebar, menuButton: currentMenuButton, mobileButton: currentMobileButton, backdrop } = currentElements();
+    if (!currentSidebar) return;
+    if (currentMenuButton && currentMenuButton.contains(event.target)) {
+      event.stopImmediatePropagation();
+      const isDesktop = window.matchMedia('(min-width: 981px)').matches;
+      const isOpen = isDesktop ? !currentSidebar.classList.contains('collapsed') : currentSidebar.classList.contains('mobile-open');
+      setMenuOpen(!isOpen);
+      if (!isDesktop && isOpen) currentMobileButton?.focus();
+    } else if (currentMobileButton && currentMobileButton.contains(event.target)) {
+      event.stopImmediatePropagation();
+      setMenuOpen(!currentSidebar.classList.contains('mobile-open'));
+      if (currentSidebar.classList.contains('mobile-open')) currentSidebar.querySelector('nav a')?.focus();
+    } else if (backdrop && backdrop.contains(event.target)) {
+      event.stopImmediatePropagation();
+      setMenuOpen(false);
+      currentMobileButton?.focus();
+    } else if (!window.matchMedia('(min-width: 981px)').matches
+      && event.target.closest?.('.sidebar nav a')) {
+      setMenuOpen(false);
+    }
+  }, true);
+  window.addEventListener('resize', syncMenuForViewport);
+  document.addEventListener('keydown', (event) => {
+    const currentSidebar = document.querySelector('.sidebar');
+    if (event.key === 'Escape' && currentSidebar?.classList.contains('mobile-open')) {
+      setMenuOpen(false);
+      document.querySelector('.mobile-menu-trigger')?.focus();
+    }
+  });
+  syncMenuForViewport();
+}
+
 function initPortalApp() {
   attachGlobalActions();
   initializePasswordToggles();
   initializeSidebarNavigation();
+  initializeSidebarInteractions();
   initializeQuickNavigation();
   renderSchoolName();
 
   const bodyPage = document.body.dataset.page || 'landing';
+  if (studentNotificationsCleanup) {
+    studentNotificationsCleanup();
+    studentNotificationsCleanup = null;
+  }
 
   switch (bodyPage) {
     case 'login':
@@ -34,7 +189,7 @@ function initPortalApp() {
       renderStudentDashboard();
       break;
     case 'student-profile':
-      window.location.replace('student-dashboard.html');
+      setTimeout(() => navigatePortal('student-dashboard.html', { replace: true }), 0);
       break;
     case 'student-subjects':
       if (!protectPage('student')) break;
@@ -58,14 +213,14 @@ function initPortalApp() {
       break;
     case 'student-activities':
       protectPage('student');
-      window.location.replace('student-dashboard.html');
+      setTimeout(() => navigatePortal('student-dashboard.html', { replace: true }), 0);
       break;
     case 'teacher-dashboard':
       protectPage('teacher');
       renderTeacherDashboard();
       break;
     case 'teacher-profile':
-      window.location.replace('teacher-dashboard.html');
+      setTimeout(() => navigatePortal('teacher-dashboard.html', { replace: true }), 0);
       break;
     case 'teacher-students':
       protectPage('teacher');
@@ -89,7 +244,7 @@ function initPortalApp() {
       break;
     case 'teacher-activities':
       protectPage('teacher');
-      window.location.replace('teacher-dashboard.html');
+      setTimeout(() => navigatePortal('teacher-dashboard.html', { replace: true }), 0);
       break;
     case 'admin-dashboard':
       protectPage('admin');
@@ -131,30 +286,37 @@ function initPortalApp() {
       protectPage('admin');
       renderAdminSettings();
       break;
+    case 'landing':
+      initializeLandingPage();
+      break;
     default:
       break;
   }
 
   initializeDraftPersistence();
 
-  window.addEventListener('storage', (event) => {
-    if (event.key !== 'schoolPortalData') return;
-    renderSchoolName();
-    const session = getSession();
-    if (session && ['student', 'teacher'].includes(session.role)) {
-      const data = loadData();
-      const users = session.role === 'student' ? data.students : data.teachers;
-      const user = users.find((item) => item.id === session.id);
-      if (!user || user.status === 'Inactive') {
-        localStorage.removeItem('schoolPortalSession');
-        window.location.href = `${session.role}-login.html`;
-        return;
+  if (!portalStorageListenerAttached) {
+    window.addEventListener('storage', (event) => {
+      if (event.key !== 'schoolPortalData') return;
+      renderSchoolName();
+      const session = getSession();
+      if (session && ['student', 'teacher'].includes(session.role)) {
+        const data = loadData();
+        const users = session.role === 'student' ? data.students : data.teachers;
+        const user = users.find((item) => item.id === session.id);
+        if (!user || user.status === 'Inactive') {
+          localStorage.removeItem('schoolPortalSession');
+          navigatePortal(`${session.role}-login.html`);
+          return;
+        }
       }
-    }
-    if (bodyPage === 'teacher-dashboard') renderTeacherDashboard();
-    if (bodyPage === 'student-dashboard') renderStudentDashboard();
-    if (bodyPage === 'admin-dashboard') renderAdminDashboard();
-  });
+      const currentPage = document.body.dataset.page;
+      if (currentPage === 'teacher-dashboard') renderTeacherDashboard();
+      if (currentPage === 'student-dashboard') renderStudentDashboard();
+      if (currentPage === 'admin-dashboard') renderAdminDashboard();
+    });
+    portalStorageListenerAttached = true;
+  }
 }
 
 function initializePasswordToggles() {
@@ -172,6 +334,10 @@ function initializePasswordToggles() {
 }
 
 function initializeDraftPersistence() {
+  if (draftPersistenceCleanup) {
+    draftPersistenceCleanup();
+    draftPersistenceCleanup = null;
+  }
   if (document.body.dataset.page === 'login') return;
 
   const session = getSession();
@@ -260,17 +426,17 @@ function initializeDraftPersistence() {
 
   restoreDraft();
 
-  document.addEventListener('input', (event) => {
+  const handleInput = (event) => {
     if (event.target.matches('input, textarea, select') && !event.target.matches('[type="password"], [type="file"]')) {
       saveDraft();
     }
-  });
-  document.addEventListener('change', (event) => {
+  };
+  const handleChange = (event) => {
     if (event.target.matches('input, textarea, select') && !event.target.matches('[type="password"], [type="file"]')) {
       saveDraft();
     }
-  });
-  document.addEventListener('reset', (event) => {
+  };
+  const handleReset = (event) => {
     const draft = readDraft();
     getControls(event.target).forEach((control, index) => delete draft[getControlKey(control, index)]);
     try {
@@ -279,12 +445,21 @@ function initializeDraftPersistence() {
     } catch (error) {
       draftButton.hidden = true;
     }
-  });
+  };
+  document.addEventListener('input', handleInput);
+  document.addEventListener('change', handleChange);
+  document.addEventListener('reset', handleReset);
   draftButton.addEventListener('click', () => {
     if (!window.confirm('Clear the saved draft for this page?')) return;
     localStorage.removeItem(storageKey);
-    window.location.reload();
+    navigatePortal(window.location.href, { replace: true, force: true });
   });
+  draftPersistenceCleanup = () => {
+    document.removeEventListener('input', handleInput);
+    document.removeEventListener('change', handleChange);
+    document.removeEventListener('reset', handleReset);
+    draftButton.remove();
+  };
 }
 
 function renderSchoolName() {
@@ -341,13 +516,40 @@ function applyCompanyBranding() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', startPortalApp);
-
 let portalStartupInProgress = false;
 let portalInvalidListenerAttached = false;
 
+document.addEventListener('DOMContentLoaded', initializePortalClient);
+
+async function initializePortalClient() {
+  if (window.location.protocol === 'file:') {
+    await startPortalApp();
+    return;
+  }
+  try {
+    await loadPortalScript('https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js');
+    await loadPortalScript('https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js');
+    await loadPortalScript('spa-navigation.js');
+    window.PortalRouter.mount();
+  } catch (error) {
+    console.error('React navigation could not be initialized:', error);
+  }
+  await startPortalApp();
+}
+
+function loadPortalScript(source) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = source;
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Could not load ' + source));
+    document.head.appendChild(script);
+  });
+}
+
 async function startPortalApp() {
-  if (portalStartupInProgress) return;
+  if (portalStartupInProgress) return false;
   portalStartupInProgress = true;
   try {
     initializeThemeToggle();
@@ -368,11 +570,13 @@ async function startPortalApp() {
     }
     if (window.PortalSync) {
       const ready = await window.PortalSync.boot(document.body.dataset.page || 'landing');
-      if (!ready) return;
+      if (!ready) return false;
     }
     ensureData();
     if (window.PortalSync) window.PortalSync.markReady();
     initPortalApp();
+    hideLoginLoader();
+    return true;
   } finally {
     portalStartupInProgress = false;
   }
@@ -574,6 +778,9 @@ function upsertAcademicResult(data, result) {
 }
 
 function attachGlobalActions() {
+  if (globalActionsAttached) return;
+  globalActionsAttached = true;
+
   const setPageLoadingState = (isLoading) => {
     document.body.classList.toggle('portal-loading', isLoading);
     [...document.body.children].forEach((element) => {
@@ -630,6 +837,7 @@ function attachGlobalActions() {
   });
 
   document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest?.('a[href]');
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
@@ -644,7 +852,7 @@ function attachGlobalActions() {
   document.querySelectorAll('[data-role-link]').forEach((button) => {
     button.addEventListener('click', () => {
       const role = button.dataset.roleLink;
-      window.location.href = `${role}-login.html`;
+      navigatePortal(`${role}-login.html`);
     });
   });
 
@@ -942,6 +1150,7 @@ function notifyClassStudents(data, className, eventType, message, actorName, act
 }
 
 function initializeStudentNotifications() {
+  if (studentNotificationsCleanup) studentNotificationsCleanup();
   const container = document.createElement('div');
   container.className = 'portal-notification-layer';
   container.setAttribute('aria-live', 'assertive');
@@ -1005,7 +1214,7 @@ function initializeStudentNotifications() {
         } catch (error) {
           console.error('Could not save notification status before opening the linked page:', error);
         }
-        window.location.href = actionUrl;
+        navigatePortal(actionUrl);
       });
     }
     const dismissButton = container.querySelector('[data-dismiss-notification]');
@@ -1023,6 +1232,8 @@ function initializeStudentNotifications() {
 
   renderNextNotification();
   window.addEventListener('portal-notifications-updated', renderNextNotification);
+  let refreshTimer = null;
+  let visibilityHandler = null;
   if (window.PortalSync?.refreshNotifications) {
     const refresh = () => window.PortalSync.refreshNotifications()
       .catch((error) => {
@@ -1030,11 +1241,18 @@ function initializeStudentNotifications() {
         showErrorModal(`Could not check for new notifications: ${error.message}`);
       });
     refresh();
-    window.setInterval(refresh, 30000);
-    document.addEventListener('visibilitychange', () => {
+    refreshTimer = window.setInterval(refresh, 30000);
+    visibilityHandler = () => {
       if (document.visibilityState === 'visible') refresh();
-    });
+    };
+    document.addEventListener('visibilitychange', visibilityHandler);
   }
+  studentNotificationsCleanup = () => {
+    container.remove();
+    window.removeEventListener('portal-notifications-updated', renderNextNotification);
+    if (refreshTimer) window.clearInterval(refreshTimer);
+    if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
+  };
 }
 
 function showDatabaseNotification(message, state) {
@@ -1157,7 +1375,7 @@ async function logout() {
     try { await window.PortalSync.logout(); } catch (error) { /* leave anyway */ }
   }
   localStorage.removeItem('schoolPortalSession');
-  window.location.href = 'index.html';
+  navigatePortal('index.html', { replace: true });
 }
 
 function protectPage(expectedRole) {
@@ -1167,7 +1385,7 @@ function protectPage(expectedRole) {
   const user = records.find((record) => record.id === session?.id);
   if (!session || session.role !== expectedRole || !user || user.status === 'Inactive') {
     localStorage.removeItem('schoolPortalSession');
-    window.location.href = `${expectedRole}-login.html`;
+    setTimeout(() => navigatePortal(`${expectedRole}-login.html`, { replace: true }), 0);
     return false;
   }
   return true;
@@ -1286,7 +1504,7 @@ function initLoginPages() {
         }
         loggedIn = true;
         showLoginLoader('Login successful. Opening your dashboard...', true);
-        window.location.href = `${role}-dashboard.html`;
+        navigatePortal(`${role}-dashboard.html`, { replace: true });
       } catch (error) {
         hideLoginLoader();
         showErrorModal(navigator.onLine === false
@@ -1753,7 +1971,7 @@ function submitCbt(state) {
   recordActivity(data, result.student, 'Student', `Completed ${result.testTitle}`);
   saveData(data);
   (window.PortalSync ? window.PortalSync.flush() : Promise.resolve()).then(() => {
-    window.location.href = 'student-cbt-result.html';
+    navigatePortal('student-cbt-result.html');
   });
   return true;
 }
