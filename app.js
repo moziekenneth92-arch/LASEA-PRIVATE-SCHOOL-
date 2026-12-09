@@ -2666,7 +2666,6 @@ function renderEnterScoresPage() {
           <div><label for="rdDaysPresent">Total days present</label><input id="rdDaysPresent" type="number" min="0" value="${numberValue(details.daysPresent)}" /></div>
           <div><label for="rdDaysAbsent">Total days absent</label><input id="rdDaysAbsent" type="number" min="0" value="${numberValue(calculateDaysAbsent(meta.daysInTerm, details.daysPresent))}" readonly aria-live="polite" /></div>
           <div style="grid-column: 1 / -1;"><label for="rdTeacherRemark">Class teacher remarks</label><input id="rdTeacherRemark" type="text" value="${escapeHtml(details.teacherRemark || '')}" /></div>
-          <div style="grid-column: 1 / -1;"><label for="rdHeadRemark">School head remarks</label><input id="rdHeadRemark" type="text" value="${escapeHtml(details.headRemark || '')}" /></div>
         </div>
       </fieldset>
       <fieldset><legend>Affective skills (1 to 5)</legend><div class="rd-grid">${skillSelects('affective', REPORT_AFFECTIVE, details.affective)}</div></fieldset>
@@ -2736,10 +2735,11 @@ function renderEnterScoresPage() {
     const skills = (group) => Object.fromEntries([...detailsBox.querySelectorAll(`[data-skill-group="${group}"]`)]
       .filter((select) => select.value !== '').map((select) => [select.dataset.skill, Number(select.value)]));
     latest.reportDetails = latest.reportDetails || {};
-    latest.reportDetails[[student.id, term, session].join('|')] = {
+    const reportDetailsKey = [student.id, term, session].join('|');
+    latest.reportDetails[reportDetailsKey] = {
+      ...getReportDetails(latest, student.id, term, session),
       daysPresent: document.getElementById('rdDaysPresent').value,
       teacherRemark: document.getElementById('rdTeacherRemark').value.trim(),
-      headRemark: document.getElementById('rdHeadRemark').value.trim(),
       affective: skills('affective'),
       psychomotor: skills('psychomotor')
     };
@@ -2821,7 +2821,7 @@ function renderEnterScoresPage() {
     const meta = getReportMeta(data, student.className, termSelect.value, sessionSelect.value);
     const headers = [
       'studentId', 'studentName', 'class', 'subject', 'term', 'session', 'ca1', 'ca2', 'exam',
-      'daysInTerm', 'resumptionDate', 'parentsNote', 'daysPresent', 'daysAbsent', 'teacherRemark', 'headRemark',
+      'daysInTerm', 'resumptionDate', 'parentsNote', 'daysPresent', 'daysAbsent', 'teacherRemark',
       ...REPORT_AFFECTIVE.map((skill) => `affective_${skill}`),
       ...REPORT_PSYCHOMOTOR.map((skill) => `psychomotor_${skill}`)
     ];
@@ -2837,7 +2837,7 @@ function renderEnterScoresPage() {
         student.id, student.name, student.className, subject, termSelect.value, sessionSelect.value,
         saved?.ca1 ?? saved?.ca ?? '', saved?.ca2 ?? '', saved?.exam ?? '',
         daysInTerm, meta.resumption ?? '', meta.parentsNote ?? '',
-        daysPresent, daysAbsent, detail.teacherRemark ?? '', detail.headRemark ?? '',
+        daysPresent, daysAbsent, detail.teacherRemark ?? '',
         ...REPORT_AFFECTIVE.map((skill) => detail.affective?.[skill] ?? ''),
         ...REPORT_PSYCHOMOTOR.map((skill) => detail.psychomotor?.[skill] ?? '')
       ];
@@ -2921,7 +2921,7 @@ function renderEnterScoresPage() {
           }
 
           const reportHeaders = [
-            'daysinterm', 'daysabsent', 'resumptiondate', 'parentsnote', 'dayspresent', 'teacherremark', 'headremark',
+            'daysinterm', 'daysabsent', 'resumptiondate', 'parentsnote', 'dayspresent', 'teacherremark',
             ...REPORT_AFFECTIVE.map((skill) => normalizeHeader(`affective_${skill}`)),
             ...REPORT_PSYCHOMOTOR.map((skill) => normalizeHeader(`psychomotor_${skill}`))
           ];
@@ -2975,7 +2975,6 @@ function renderEnterScoresPage() {
               ...existingDetails,
               ...(column('dayspresent') !== -1 || column('daysabsent') !== -1 ? { daysPresent: daysPresentValue } : {}),
               ...(column('teacherremark') !== -1 ? { teacherRemark: value('teacherremark') } : {}),
-              ...(column('headremark') !== -1 ? { headRemark: value('headremark') } : {}),
               ...(REPORT_AFFECTIVE.some((skill) => column(normalizeHeader(`affective_${skill}`)) !== -1) ? { affective } : {}),
               ...(REPORT_PSYCHOMOTOR.some((skill) => column(normalizeHeader(`psychomotor_${skill}`)) !== -1) ? { psychomotor } : {})
             };
@@ -4504,6 +4503,9 @@ function renderAdminAcademicResults() {
   const termSelect = document.getElementById('adminResultTermFilter');
   const sessionSelect = document.getElementById('adminResultSessionFilter');
   const card = document.getElementById('adminReportCard');
+  const headRemarkInput = document.getElementById('adminHeadRemark');
+  const headRemarkButton = document.getElementById('saveAdminHeadRemark');
+  const headRemarkStatus = document.getElementById('adminHeadRemarkStatus');
   const initialData = loadData();
   const option = (value, label) => `<option value="${escapeHtml(value)}">${escapeHtml(label || value)}</option>`;
 
@@ -4535,10 +4537,57 @@ function renderAdminAcademicResults() {
     card.innerHTML = student
       ? buildReportCardHtml(data, student, termSelect.value, sessionSelect.value)
       : `<p class="empty-state">${classSelect.value ? 'Select a student to view their report.' : 'No classes are available.'}</p>`;
+    headRemarkInput.value = student
+      ? getReportDetails(data, student.id, termSelect.value, sessionSelect.value).headRemark || ''
+      : '';
+    const canAddRemark = Boolean(student && termSelect.value && sessionSelect.value);
+    headRemarkInput.disabled = !canAddRemark;
+    headRemarkButton.disabled = !canAddRemark;
+    headRemarkStatus.textContent = '';
   }
 
   classSelect.addEventListener('change', () => { fillStudents(); renderReport(); });
   [studentSelect, termSelect, sessionSelect].forEach((select) => select.addEventListener('change', renderReport));
+  headRemarkInput.addEventListener('input', () => { headRemarkStatus.textContent = ''; });
+  headRemarkButton.addEventListener('click', async () => {
+    const student = loadData().students.find((item) => item.id === studentSelect.value);
+    if (!student || !termSelect.value || !sessionSelect.value) {
+      headRemarkStatus.textContent = 'Select a student, term, and session before adding remarks.';
+      return;
+    }
+    if (!window.PortalSync) {
+      headRemarkStatus.textContent = 'Database sync is unavailable. The remark was not saved.';
+      return;
+    }
+
+    const data = loadData();
+    const detailsKey = [student.id, termSelect.value, sessionSelect.value].join('|');
+    data.reportDetails = data.reportDetails || {};
+    data.reportDetails[detailsKey] = {
+      ...getReportDetails(data, student.id, termSelect.value, sessionSelect.value),
+      headRemark: headRemarkInput.value.trim()
+    };
+    headRemarkInput.disabled = true;
+    headRemarkButton.disabled = true;
+    headRemarkStatus.textContent = 'Saving remarks...';
+    try {
+      saveData(data);
+      const errors = await window.PortalSync.flush();
+      if (errors.length) {
+        headRemarkStatus.textContent = `Not saved: ${errors[0]}`;
+        return;
+      }
+      renderReport();
+      headRemarkStatus.textContent = 'Remarks saved.';
+    } catch (error) {
+      headRemarkStatus.textContent = `Not saved: ${error.message || String(error)}`;
+      showErrorModal(`Could not save school head remarks: ${error.message || String(error)}`);
+    } finally {
+      const canAddRemark = Boolean(studentSelect.value && termSelect.value && sessionSelect.value);
+      headRemarkInput.disabled = !canAddRemark;
+      headRemarkButton.disabled = !canAddRemark;
+    }
+  });
   document.getElementById('downloadAdminResults').addEventListener('click', () => {
     const table = card.querySelector('.rc-table');
     if (!table) { showErrorModal('Choose a student with results first.'); return; }
