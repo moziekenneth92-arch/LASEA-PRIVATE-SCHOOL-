@@ -1342,6 +1342,19 @@ textarea:focus {
   animation: page-preloader-roll 1.2s linear infinite;
 }
 
+.page-preloader-error {
+  max-width: min(520px, calc(100vw - 2rem));
+  margin: 0.75rem 1rem 0;
+  color: #b91c1c;
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.page-preloader-retry {
+  margin-top: 1rem;
+}
+
 @keyframes page-preloader-roll {
   to { transform: rotate(360deg); }
 }
@@ -3605,5 +3618,768 @@ body[data-page="admin-academic-results"] .result-actions {
 
   body[data-page="student-cbt"] .navigation-row .btn {
     width: 100%;
+  }
+}
+
+/* Role dashboard content */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.dashboard-grid > .card {
+  min-width: 0;
+  height: 100%;
+}
+
+.dashboard-quick-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.quick-action {
+  display: grid;
+  align-content: center;
+  min-height: 86px;
+  padding: 0.9rem 1rem;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+  background: #f7f7f7;
+  color: #191919;
+  transition: 160ms ease;
+}
+
+.quick-action strong {
+  font-size: 0.78rem;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.quick-action span {
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.quick-action:hover,
+.quick-action:focus-visible {
+  border-color: #777777;
+  background: #ededed;
+  transform: translateY(-2px);
+}
+
+.text-link {
+  color: #444444;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dashboard-grid .list-item {
+  min-height: 52px;
+}
+
+.dashboard-grid .list-item small {
+  display: block;
+  margin-top: 0.15rem;
+  color: #666666;
+  line-height: 1.35;
+}
+
+.notification-unread {
+  border-left: 3px solid #111111;
+  background: #f1f1f1;
+}
+
+.smart-actions-card {
+  margin-bottom: 1.25rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.smart-actions-card .card-header {
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.smart-actions-card .card-header h3 {
+  margin: 0;
+}
+
+.smart-actions-card .card-header p {
+  margin: 0.3rem 0 0;
+  color: #666666;
+  font-size: 0.9rem;
+}
+
+.smart-actions-badge {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #dddddd;
+  border-radius: 999px;
+  background: #f7f7f7;
+  color: #555555;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.smart-actions-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.smart-action {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #e1e1e1;
+  border-radius: 11px;
+  background: #fafafa;
+  color: #191919;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.smart-action:hover {
+  transform: translateX(2px);
+  border-color: #999999;
+  background: #f0f0f0;
+}
+
+.smart-action-indicator {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #555555;
+  border-radius: 50%;
+  background: #999999;
+}
+
+.smart-action-attention .smart-action-indicator {
+  border-color: #111111;
+  background: #111111;
+}
+
+.smart-action-copy {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.smart-action-copy strong {
+  font-size: 0.9rem;
+}
+
+.smart-action-copy small,
+.smart-action-link {
+  color: #666666;
+  font-size: 0.8rem;
+}
+
+.smart-action-link {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.smart-actions-clear {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem;
+  border: 1px solid #dddddd;
+  border-radius: 11px;
+  background: #f7f7f7;
+}
+
+.smart-actions-clear span {
+  color: #666666;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 560px) {
+  .smart-actions-card .card-header {
+    flex-direction: column;
+  }
+
+  .smart-action {
+    grid-template-columns: 10px minmax(0, 1fr);
+  }
+
+  .smart-action-link {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 980px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-action {
+    min-height: 72px;
+  }
+}
+
+/* ===== Unified appearance refresh: strict black and white ===== */
+:root {
+  --primary: #111111;
+  --primary-dark: #000000;
+  --primary-soft: #ededed;
+  --secondary: #191919;
+  --secondary-soft: #444444;
+  --muted: #666666;
+  --warning: #6b6b6b;
+  --danger: #3d3d3d;
+  --success: #3d3d3d;
+  --surface: #ffffff;
+  --surface-alt: #f7f7f7;
+  --border: #dddddd;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --radius: 16px;
+}
+
+body {
+  background: #f2f2f2;
+  color: #191919;
+}
+
+.landing-page,
+.login-page {
+  background-color: #f2f2f2;
+  background-image:
+    radial-gradient(circle at 1px 1px, #d1d1d1 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.site-header,
+.topbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1.5px solid #111111;
+  backdrop-filter: blur(12px);
+}
+
+.site-header {
+  box-shadow: 0 3px 18px rgba(0, 0, 0, 0.04);
+}
+
+.hero-section {
+  background: linear-gradient(180deg, #ffffff 0%, #f2f2f2 100%);
+}
+
+.hero-copy h1,
+.hero-copy p,
+.section-header h2,
+.feature-card h3,
+.portal-card h2,
+.portal-card p,
+.card-header h3,
+.stat-card h3,
+.page-title {
+  color: #171717;
+}
+
+.hero-copy h1 {
+  max-width: 760px;
+  letter-spacing: -0.055em;
+}
+
+.hero-copy p {
+  color: #666666;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: #666666;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.eyebrow::before,
+.page-title::before {
+  background: #111111;
+}
+
+.panel-card,
+.feature-card,
+.portal-card,
+.login-card,
+.card,
+.stat-card,
+.table-card,
+.form-card,
+.quick-nav-dialog {
+  border: 1px solid #dddddd;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.075);
+}
+
+.panel-card.highlight,
+.feature-card,
+.portal-card {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.panel-card.highlight:hover,
+.feature-card:hover,
+.portal-card:hover {
+  transform: translateY(-4px);
+  border-color: #999999;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.1);
+}
+
+.btn,
+button,
+input,
+select,
+textarea {
+  border-radius: 10px;
+}
+
+.btn {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.btn-primary,
+.btn-danger {
+  border: 1px solid #111111;
+  background: #111111;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.btn-primary:hover,
+.btn-danger:hover {
+  background: #333333;
+  border-color: #333333;
+  box-shadow: none;
+}
+
+.btn-secondary,
+body[data-page^="admin-"] .btn-secondary,
+body[data-page^="student-"] .btn-secondary,
+body[data-page^="teacher-"] .btn-secondary {
+  border: 1px solid #d3d3d3;
+  background: #ffffff;
+  color: #191919;
+  box-shadow: none;
+}
+
+.btn-secondary:hover,
+body[data-page^="admin-"] .btn-secondary:hover,
+body[data-page^="student-"] .btn-secondary:hover,
+body[data-page^="teacher-"] .btn-secondary:hover {
+  border-color: #999999;
+  background: #f1f1f1;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) {
+  --primary: #111111;
+  --primary-dark: #000000;
+  --primary-soft: #ededed;
+  --secondary: #191919;
+  --secondary-soft: #444444;
+  --muted: #666666;
+  --warning: #6b6b6b;
+  --danger: #3d3d3d;
+  --success: #3d3d3d;
+  --surface: #ffffff;
+  --surface-alt: #f7f7f7;
+  --border: #dddddd;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+  --radius: 16px;
+  background: #f2f2f2;
+  color: #191919;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .page-shell,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .main-panel,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .content {
+  background: #f2f2f2;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .sidebar {
+  width: 252px;
+  min-width: 252px;
+  border-right: 1px solid #2a2a2a;
+  background: #111111;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .sidebar a {
+  min-height: 46px;
+  border: 1px solid transparent;
+  color: #dddddd;
+  font-weight: 650;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .sidebar a:hover {
+  border-color: #414141;
+  background: #262626;
+  color: #ffffff;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .sidebar a.active {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2);
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .sidebar a.active .nav-icon {
+  border-color: #cfcfcf;
+  background: #ffffff;
+  color: #000000;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .topbar {
+  min-height: 76px;
+  border-bottom: 1px solid #dddddd;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: none;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .page-title {
+  color: #111111;
+  letter-spacing: -0.035em;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .page-title::before {
+  width: 4px;
+  border-radius: 0;
+  background: #111111;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .user-chip {
+  border: 1px solid #dddddd;
+  background: #f4f4f4;
+  color: #222222;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .card,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .stat-card,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .table-card,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .form-card {
+  border: 1px solid #dddddd;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.055);
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .stat-card {
+  border-top: 3px solid #111111;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .stats-grid .stat-card:nth-child(4n + 2) {
+  border-top-color: #555555;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .stats-grid .stat-card:nth-child(4n + 3) {
+  border-top-color: #888888;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .stats-grid .stat-card:nth-child(4n) {
+  border-top-color: #b6b6b6;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .card-header h3,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .stat-card h3 {
+  color: #171717;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .list-item,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .cbt-upcoming-item,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .activity-marker {
+  border-color: #e2e2e2;
+  background: #f7f7f7;
+  color: #222222;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .cbt-upcoming-item:hover,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) tr:hover td {
+  border-color: #c8c8c8;
+  background: #f4f4f4;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) th,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .score-entry-table thead th {
+  border-bottom-color: #dddddd;
+  background: #f0f0f0;
+  color: #222222;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) input,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) select,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) textarea {
+  border: 1px solid #d3d3d3;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #191919;
+}
+
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) input:focus,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) select:focus,
+:is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) textarea:focus {
+  border-color: #111111;
+  outline: 3px solid rgba(0, 0, 0, 0.12);
+  outline-offset: 1px;
+}
+
+.badge,
+.badge.default,
+.badge.success,
+.badge.warning,
+.badge.danger,
+.badge.info,
+.status,
+.status.success,
+.status.warning,
+.status.danger {
+  border: 1px solid #d0d0d0;
+  background: #f0f0f0;
+  color: #333333;
+}
+
+.cbt-correct-answer,
+.academic-report,
+.score-entry-total-guide,
+.score-entry-table td[data-field="total"] {
+  border-color: #cfcfcf;
+  background: #f5f5f5;
+  color: #222222;
+}
+
+.score-entry-table input[aria-invalid="true"],
+.score-entry-table tr.has-invalid-score td[data-field="total"] {
+  border-color: #555555;
+  background: #eeeeee;
+  color: #222222;
+}
+
+.login-loader,
+.modal-backdrop,
+.quick-nav-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.login-loader-box,
+.modal,
+.modal-card,
+.notification,
+.database-saved-notification {
+  border: 1px solid #dddddd;
+  background: #ffffff;
+  color: #191919;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16);
+}
+
+.login-loader-spinner {
+  border-color: #d3d3d3;
+  border-top-color: #111111;
+}
+
+.login-loader.done .login-loader-spinner {
+  border-color: #555555;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #111111;
+  outline-offset: 2px;
+}
+
+.sidebar a:focus-visible,
+.sidebar button:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (min-width: 981px) {
+  :is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .sidebar.collapsed {
+    width: 76px;
+    min-width: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn,
+  .panel-card,
+  .feature-card,
+  .portal-card,
+  .sidebar,
+  .sidebar a,
+  .quick-action,
+  .smart-action,
+  .smart-actions-card,
+  .toast,
+  .database-saved-notification,
+  .page-preloader,
+  .page-preloader-logo,
+  body[data-page] .content > *,
+  body.login-page .login-card,
+  .portal-card {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* Smooth, restrained motion shared across the monochrome portal. */
+:root {
+  --motion-fast: 150ms;
+  --motion-standard: 220ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body[data-page] .content > * {
+  animation: interface-enter 420ms var(--motion-ease) backwards;
+}
+
+body[data-page] .content > :nth-child(2) { animation-delay: 45ms; }
+body[data-page] .content > :nth-child(3) { animation-delay: 90ms; }
+body[data-page] .content > :nth-child(4) { animation-delay: 135ms; }
+body[data-page] .content > :nth-child(n + 5) { animation-delay: 170ms; }
+
+body[data-page^="admin-"] .sidebar a:hover,
+body[data-page^="student-"] .sidebar a:hover,
+body[data-page^="teacher-"] .sidebar a:hover {
+  transform: translateX(3px);
+}
+
+body.login-page .login-card {
+  animation: interface-enter 520ms var(--motion-ease) backwards;
+}
+
+.portal-grid .portal-card {
+  animation: interface-enter 480ms var(--motion-ease) backwards;
+}
+
+.portal-grid .portal-card:nth-child(2) { animation-delay: 70ms; }
+.portal-grid .portal-card:nth-child(3) { animation-delay: 140ms; }
+
+@keyframes interface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card,
+.stat-card,
+.table-card,
+.form-card,
+.panel-card,
+.feature-card,
+.portal-card {
+  transition:
+    transform var(--motion-standard) var(--motion-ease),
+    box-shadow var(--motion-standard) var(--motion-ease),
+    border-color var(--motion-fast) ease;
+}
+
+.card:hover,
+.stat-card:hover,
+.table-card:hover,
+.form-card:hover,
+.panel-card:hover,
+.feature-card:hover {
+  border-color: #b7b7b7;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.09);
+}
+
+.stat-card:hover,
+.portal-card:hover,
+.panel-card.highlight:hover {
+  transform: translateY(-3px);
+}
+
+.btn,
+button,
+.sidebar a,
+.main-nav a,
+.text-link,
+.quick-action,
+.smart-action,
+.cbt-upcoming-item {
+  transition:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-standard) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+.btn:active,
+button:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.main-nav a:hover,
+.text-link:hover {
+  color: #000000;
+}
+
+input,
+select,
+textarea {
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.08);
+}
+
+tr td {
+  transition: background-color var(--motion-fast) ease;
+}
+
+.page-preloader-logo {
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
