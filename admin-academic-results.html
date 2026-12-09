@@ -46,6 +46,16 @@
           </section>
 
           <article class="report-card" id="adminReportCard" aria-label="Student academic report card"></article>
+          <section class="card admin-head-remark-editor" aria-labelledby="adminHeadRemarkHeading">
+            <div class="card-header"><h3 id="adminHeadRemarkHeading">School Head Remarks</h3></div>
+            <p class="muted">Add remarks for the selected student's report. Saved remarks appear on the report card.</p>
+            <label for="adminHeadRemark">School head remarks</label>
+            <textarea id="adminHeadRemark" rows="3" placeholder="Type the school head remarks..." disabled></textarea>
+            <div class="admin-head-remark-actions">
+              <button class="btn btn-primary" id="saveAdminHeadRemark" type="button" disabled>Add Remarks</button>
+              <span id="adminHeadRemarkStatus" role="status" aria-live="polite"></span>
+            </div>
+          </section>
         </div>
       </main>
     </div>
