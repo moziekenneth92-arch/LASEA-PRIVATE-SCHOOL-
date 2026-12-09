@@ -68,7 +68,10 @@
               <div id="reportDetails" class="report-details"></div>
               <div class="score-save-actions score-save-bar">
                 <button class="btn btn-primary" id="saveScores" type="button">Save to database</button>
-                <span id="scoreSaveStatus" role="status" aria-live="polite"></span>
+                <span id="scoreSaveStatus" class="score-save-status" role="status" aria-live="polite">
+                  <svg class="score-save-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                  <span data-score-status-text></span>
+                </span>
               </div>
             </div>
           </section>
