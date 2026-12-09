@@ -68,35 +68,6 @@
       </div>
     </div>
 
-    <script>
-      window.addEventListener('load', function () {
-        var splash = document.getElementById('brand-splash');
-        var splashTitle = document.getElementById('splash-title');
-        var brandName = 'Bluship Media Group';
-        var characterIndex = 0;
-
-        var typingInterval = window.setInterval(function () {
-          splashTitle.textContent += brandName.charAt(characterIndex);
-          characterIndex += 1;
-          if (characterIndex >= brandName.length) {
-            window.clearInterval(typingInterval);
-          }
-        }, 105);
-
-        window.setTimeout(function () {
-          var dialog = document.getElementById('role-dialog');
-          var title = document.getElementById('role-title');
-
-          splash.classList.add('is-leaving');
-          splash.setAttribute('aria-hidden', 'true');
-          dialog.hidden = false;
-          window.requestAnimationFrame(function () {
-            dialog.classList.add('is-visible');
-            title.focus();
-          });
-        }, 5000);
-      }, { once: true });
-    </script>
     <script src="app.js"></script>
   </body>
 </html>
