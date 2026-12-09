@@ -5131,6 +5131,11 @@ body.landing-page {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  body[data-page="teacher-enter-scores"] .score-save-bar {
+    z-index: 110;
+    bottom: calc(var(--role-bottom-nav-space, 132px) + 1rem + env(safe-area-inset-bottom));
+  }
+
   :is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .sidebar nav a {
     display: flex;
     min-width: 0;
@@ -5191,5 +5196,10 @@ body.landing-page {
 
   .theme-toggle {
     bottom: calc(var(--role-bottom-nav-space, 0px) + env(safe-area-inset-bottom) + 38px);
+  }
+
+  body[data-page="teacher-enter-scores"] .theme-toggle {
+    z-index: 120;
+    bottom: calc(var(--role-bottom-nav-space, 132px) + 1rem + 4.25rem + 0.75rem + env(safe-area-inset-bottom));
   }
 }
