@@ -1374,8 +1374,13 @@ function setSession(role, id) {
 }
 
 async function logout() {
+  showLoginLoader('Logging out...', false, true);
   if (window.PortalSync) {
-    try { await window.PortalSync.logout(); } catch (error) { /* leave anyway */ }
+    try {
+      await window.PortalSync.logout();
+    } catch (error) {
+      console.error('Could not complete server logout:', error);
+    }
   }
   localStorage.removeItem('schoolPortalSession');
   navigatePortal('index.html', { replace: true });
@@ -1440,7 +1445,7 @@ function getCurrentAdmin() {
   return data.admin.find((admin) => admin.id === session?.id) || data.admin[0];
 }
 
-function showLoginLoader(text, done) {
+function showLoginLoader(text, done, keepSpinner = false) {
   let loader = document.getElementById('loginLoader');
   if (!loader) {
     loader = document.createElement('div');
@@ -1463,7 +1468,7 @@ function showLoginLoader(text, done) {
   loader.classList.remove('spinner-stopped');
   loader.querySelector('#loginLoaderText').textContent = text;
   loader.classList.add('open');
-  if (!done) {
+  if (!done && !keepSpinner) {
     showLoginLoader.spinnerTimer = setTimeout(() => {
       if (navigator.onLine !== false) {
         loader.classList.add('spinner-stopped');
@@ -2580,6 +2585,11 @@ function renderEnterScoresPage() {
   const empty = document.getElementById('scoreEmpty');
   const detailsBox = document.getElementById('reportDetails');
   const status = document.getElementById('scoreSaveStatus');
+  const statusText = status.querySelector('[data-score-status-text]');
+  const setSaveStatus = (state, message) => {
+    status.className = `score-save-status${state ? ` is-${state}` : ''}`;
+    statusText.textContent = message;
+  };
   const teacher = getCurrentTeacher();
   const data = loadData();
   const assignedClasses = getTeacherAssignedClasses(teacher, data);
@@ -2746,7 +2756,7 @@ function renderEnterScoresPage() {
 
   // Live total and grade while typing, plus absent-days calculation.
   sheet.addEventListener('input', (event) => {
-    status.textContent = '';
+    setSaveStatus('', '');
     const row = event.target.closest('tr[data-subject-row]');
     if (row) {
       const values = ['ca1', 'ca2', 'exam'].map((field) => row.querySelector(`[data-field="${field}"]`).value);
@@ -2768,12 +2778,12 @@ function renderEnterScoresPage() {
   });
 
   classSelect.addEventListener('change', () => {
-    status.textContent = '';
+    setSaveStatus('', '');
     fillStudents();
     renderSheet();
   });
   [studentSelect, termSelect, sessionSelect].forEach((select) => select.addEventListener('change', () => {
-    status.textContent = '';
+    setSaveStatus('', '');
     renderSheet();
   }));
 
@@ -2785,16 +2795,14 @@ function renderEnterScoresPage() {
     }
     const saveButton = document.getElementById('saveScores');
     saveButton.disabled = true;
-    status.textContent = 'Saving to database...';
+    setSaveStatus('saving', 'Saving...');
     try {
       const errors = window.PortalSync ? await window.PortalSync.flush() : [];
       if (errors.length) {
-        status.textContent = 'Database save failed. See the error message.';
+        setSaveStatus('error', 'Save failed');
         return;
       }
-      status.textContent = result.saved
-        ? `Saved ${result.saved} subject results and report details for ${result.student?.name || 'student'}.`
-        : `Saved report details for ${result.student?.name || 'student'}.`;
+      setSaveStatus('saved', 'Saved');
       renderSheet();
     } finally {
       saveButton.disabled = false;
