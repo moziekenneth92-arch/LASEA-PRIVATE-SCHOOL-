@@ -5198,8 +5198,11 @@ body.landing-page {
     bottom: calc(var(--role-bottom-nav-space, 0px) + env(safe-area-inset-bottom) + 38px);
   }
 
-  body[data-page="teacher-enter-scores"] .theme-toggle {
+  :is(body[data-page^="admin-"], body[data-page^="student-"], body[data-page^="teacher-"]) .theme-toggle {
     z-index: 120;
+  }
+
+  body[data-page="teacher-enter-scores"] .theme-toggle {
     bottom: calc(var(--role-bottom-nav-space, 132px) + 1rem + 4.25rem + 0.75rem + env(safe-area-inset-bottom));
   }
 }
