@@ -1273,6 +1273,48 @@ function renderStudentDashboard() {
   document.getElementById('cbtTaken').textContent = String(cbtResults.length);
   document.getElementById('avgCbt').textContent = `${averageCbt}%`;
   document.getElementById('avgAcademic').textContent = `${averageAcademic}%`;
+  if (document.getElementById('studentResultCount')) {
+    document.getElementById('studentResultCount').textContent = String(academicResults.length);
+  }
+  if (document.getElementById('studentHighestScore')) {
+    const highest = academicResults.reduce((best, item) => item.total > (best?.total || -1) ? item : best, null);
+    document.getElementById('studentHighestScore').textContent = highest
+      ? `${escapeHtml(highest.subject)} — ${highest.total}%`
+      : '—';
+  }
+  if (document.getElementById('studentCurrentSession')) {
+    document.getElementById('studentCurrentSession').textContent = getCurrentSession(data) || 'Not set';
+  }
+  if (document.getElementById('studentUnreadCount')) {
+    document.getElementById('studentUnreadCount').textContent = String((data.notifications || [])
+      .filter((notice) => notice.recipientId === student.id && !notice.readAt).length);
+  }
+  const subjectPerformance = document.getElementById('studentSubjectPerformance');
+  if (subjectPerformance) {
+    const rows = [...academicResults]
+      .sort((first, second) => (second.total || 0) - (first.total || 0))
+      .slice(0, 5)
+      .map((result) => `
+        <tr>
+          <td>${escapeHtml(result.subject)}</td>
+          <td>${Number(result.total || 0)}%</td>
+          <td>${escapeHtml(getReportGrade(result.total))}</td>
+        </tr>
+      `).join('');
+    subjectPerformance.innerHTML = rows || '<tr><td colspan="3" class="empty-state">No academic results yet.</td></tr>';
+  }
+  const notificationsList = document.getElementById('studentNotifications');
+  if (notificationsList) {
+    const notices = (data.notifications || [])
+      .filter((notice) => notice.recipientId === student.id)
+      .sort((first, second) => String(second.createdAt || '').localeCompare(String(first.createdAt || '')))
+      .slice(0, 4);
+    notificationsList.innerHTML = notices.length ? notices.map((notice) => `
+      <div class="list-item${notice.readAt ? '' : ' notification-unread'}">
+        <span><strong>${escapeHtml(notice.eventType || 'Notification')}</strong><small>${escapeHtml(notice.message || '')}</small></span>
+      </div>
+    `).join('') : '<div class="list-item empty-state">No notifications yet.</div>';
+  }
 
   const resultsBody = document.getElementById('recentCbtResults');
   if (resultsBody) {
@@ -1297,7 +1339,82 @@ function renderStudentDashboard() {
       </a>
     `).join('') : '<div class="list-item empty-state">No upcoming CBT tests have been assigned to your class.</div>';
   }
+  renderSmartActions('studentSmartActions', getStudentSmartActions(student, data, academicResults, cbtResults));
 
+}
+
+function renderSmartActions(containerId, actions) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = actions.length ? actions.slice(0, 5).map((action) => `
+    <a class="smart-action smart-action-${escapeHtml(action.priority || 'normal')}" href="${escapeHtml(action.href)}">
+      <span class="smart-action-indicator" aria-hidden="true"></span>
+      <span class="smart-action-copy"><strong>${escapeHtml(action.title)}</strong><small>${escapeHtml(action.description)}</small></span>
+      <span class="smart-action-link">Open</span>
+    </a>
+  `).join('') : `
+    <div class="smart-actions-clear">
+      <strong>You're all caught up.</strong>
+      <span>No urgent follow-ups were found in the latest portal data.</span>
+    </div>
+  `;
+}
+
+function getStudentSmartActions(student, data, academicResults, cbtResults) {
+  const actions = [];
+  const currentSession = getCurrentSession(data);
+  const upcomingTests = getUpcomingCbtTests(student, data);
+  const unreadCount = (data.notifications || []).filter((notice) =>
+    notice.recipientId === student.id && !notice.readAt).length;
+
+  if (upcomingTests.length) {
+    actions.push({
+      priority: 'attention',
+      title: `${upcomingTests.length} CBT test${upcomingTests.length === 1 ? '' : 's'} not completed`,
+      description: 'Continue your available class assessments.',
+      href: 'student-cbt.html'
+    });
+  }
+  if (unreadCount) {
+    actions.push({
+      priority: 'normal',
+      title: `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`,
+      description: 'Check for result updates and messages from your school.',
+      href: 'student-dashboard.html#studentNotifications'
+    });
+  }
+  if (currentSession) {
+    const subjectsWithResults = new Set(academicResults
+      .filter((result) => (result.session || student.session) === currentSession)
+      .map((result) => String(result.subject || '').toLowerCase()));
+    const missingSubjects = getActiveSubjects(data).filter((subject) =>
+      !subjectsWithResults.has(subject.toLowerCase()));
+    if (missingSubjects.length && subjectsWithResults.size) {
+      actions.push({
+        priority: 'normal',
+        title: `Results not yet listed for ${missingSubjects.length} subject${missingSubjects.length === 1 ? '' : 's'}`,
+        description: 'Your report may still be in progress. Check again later.',
+        href: 'student-academic-results.html'
+      });
+    } else if (!subjectsWithResults.size) {
+      actions.push({
+        priority: 'normal',
+        title: 'No academic results are available yet',
+        description: `There are no published results in the ${currentSession} session.`,
+        href: 'student-academic-results.html'
+      });
+    }
+  }
+  const lowCbtResults = cbtResults.filter((result) => Number(result.percentage) < 50).length;
+  if (lowCbtResults) {
+    actions.push({
+      priority: 'normal',
+      title: 'Review your CBT practice',
+      description: `${lowCbtResults} completed assessment${lowCbtResults === 1 ? '' : 's'} scored below 50%.`,
+      href: 'student-cbt-result.html'
+    });
+  }
+  return actions;
 }
 
 function getCbtTestId(question) {
@@ -2019,6 +2136,50 @@ function renderTeacherDashboard() {
   document.getElementById('teacherSubjectCount').textContent = String(subjects.length);
   document.getElementById('teacherStudentCount').textContent = String(students.length);
   document.getElementById('teacherCbtCount').textContent = String(tests.size);
+  if (document.getElementById('teacherResultCount')) {
+    const studentIds = new Set(students.map((student) => student.id));
+    const subjectKeys = new Set(subjects.map((subject) => String(subject).toLowerCase()));
+    const resultCount = (data.academicResults || []).filter((result) =>
+      studentIds.has(result.studentId)
+      && subjectKeys.has(String(result.subject || '').toLowerCase())).length;
+    document.getElementById('teacherResultCount').textContent = String(resultCount);
+  }
+  if (document.getElementById('teacherActiveStudentCount')) {
+    document.getElementById('teacherActiveStudentCount').textContent = String(students.length);
+  }
+  if (document.getElementById('teacherActiveCbtCount')) {
+    document.getElementById('teacherActiveCbtCount').textContent = String(tests.size);
+  }
+  if (document.getElementById('teacherCurrentSession')) {
+    document.getElementById('teacherCurrentSession').textContent = getCurrentSession(data) || 'Not set';
+  }
+  const workloadBody = document.getElementById('teacherClassWorkload');
+  if (workloadBody) {
+    workloadBody.innerHTML = activeClasses.length ? activeClasses.map((className) => {
+      const classStudents = students.filter((student) =>
+        normalizeClassName(student.className) === normalizeClassName(className)).length;
+      const classTests = new Set((data.questions || []).filter((question) =>
+        normalizeClassName(question.className) === normalizeClassName(className)
+        && subjects.some((subject) => subject.toLowerCase() === String(question.subject || '').toLowerCase())
+        && String(question.testTitle || '').trim()).map(getCbtTestId)).size;
+      return `<tr><td>${escapeHtml(className)}</td><td>${classStudents}</td><td>${classTests}</td></tr>`;
+    }).join('') : '<tr><td colspan="3" class="empty-state">No assigned classes.</td></tr>';
+  }
+  const recentCbt = document.getElementById('teacherRecentCbt');
+  if (recentCbt) {
+    const studentIds = new Set(students.map((student) => student.id));
+    const subjectKeys = new Set(subjects.map((subject) => String(subject).toLowerCase()));
+    const completions = (data.cbtResults || [])
+      .filter((result) => studentIds.has(result.studentId)
+        && subjectKeys.has(String(result.subject || '').toLowerCase()))
+      .slice(0, 5);
+    recentCbt.innerHTML = completions.length ? completions.map((result) => `
+      <div class="list-item">
+        <span><strong>${escapeHtml(result.student)}</strong><small>${escapeHtml(result.subject)} · ${escapeHtml(result.percentage)}%</small></span>
+        <span>${escapeHtml(result.date || 'Recent')}</span>
+      </div>
+    `).join('') : '<div class="list-item empty-state">No CBT completions for your classes.</div>';
+  }
   const teacherPhoto = document.getElementById('teacherDashboardPhoto');
   teacherPhoto.hidden = !teacher.photoDataUrl;
   if (teacher.photoDataUrl) teacherPhoto.src = teacher.photoDataUrl;
@@ -2036,7 +2197,49 @@ function renderTeacherDashboard() {
       return `<li class="list-item"><span>${escapeHtml(className)}</span><strong>${classStudentCount} student${classStudentCount === 1 ? '' : 's'}</strong></li>`;
     }).join('')
     : '<li class="list-item empty-state">No active classes assigned.</li>';
+  renderSmartActions('teacherSmartActions', getTeacherSmartActions(data, activeClasses, subjects, students));
 
+}
+
+function getTeacherSmartActions(data, classes, subjects, students) {
+  const actions = [];
+  const session = getCurrentSession(data);
+  if (!classes.length || !subjects.length) {
+    actions.push({
+      priority: 'attention',
+      title: 'Complete your teaching assignments',
+      description: 'You need active classes and subjects before you can enter scores or prepare tests.',
+      href: 'teacher-subjects.html'
+    });
+  }
+  if (session && subjects.length && students.length) {
+    const recorded = new Set((data.academicResults || [])
+      .filter((result) => (result.session || '') === session)
+      .map((result) => `${result.studentId}::${String(result.subject || '').toLowerCase()}`));
+    const missingPairs = students.reduce((count, student) =>
+      count + subjects.filter((subject) => !recorded.has(`${student.id}::${subject.toLowerCase()}`)).length, 0);
+    if (missingPairs) {
+      actions.push({
+        priority: 'attention',
+        title: `${missingPairs} student-subject result${missingPairs === 1 ? '' : 's'} not recorded`,
+        description: `No result is listed for these combinations in ${session}. Review score entry; some results may not be due yet.`,
+        href: 'teacher-enter-scores.html'
+      });
+    }
+  }
+  const classesWithoutTests = classes.filter((className) => !(data.questions || []).some((question) =>
+    normalizeClassName(question.className) === normalizeClassName(className)
+    && subjects.some((subject) => subject.toLowerCase() === String(question.subject || '').toLowerCase())
+    && String(question.testTitle || '').trim()));
+  if (classesWithoutTests.length) {
+    actions.push({
+      priority: 'normal',
+      title: `${classesWithoutTests.length} assigned class${classesWithoutTests.length === 1 ? '' : 'es'} without a CBT test`,
+      description: `Prepare an assessment for ${classesWithoutTests.slice(0, 3).join(', ')}.`,
+      href: 'teacher-cbt-questions.html'
+    });
+  }
+  return actions;
 }
 
 function renderTeacherStudents() {
@@ -2990,6 +3193,135 @@ function renderAdminDashboard() {
   document.getElementById('totalSubjects').textContent = String(getActiveSubjects(data).length);
   document.getElementById('cbtTests').textContent = String(data.cbtResults.length);
   document.getElementById('academicResultsTotal').textContent = String(data.academicResults.length);
+  if (document.getElementById('adminCurrentSession')) {
+    document.getElementById('adminCurrentSession').textContent = getCurrentSession(data) || 'Not set';
+  }
+  if (document.getElementById('adminCbtTestCount')) {
+    const testIds = new Set((data.questions || []).map(getCbtTestId).filter(Boolean));
+    document.getElementById('adminCbtTestCount').textContent = String(testIds.size);
+  }
+  if (document.getElementById('adminResultStudents')) {
+    document.getElementById('adminResultStudents').textContent = String(new Set((data.academicResults || []).map((result) => result.studentId)).size);
+  }
+  if (document.getElementById('adminInactiveCount')) {
+    const inactiveStudents = (data.students || []).filter((student) => student.status === 'Inactive').length;
+    const inactiveTeachers = (data.teachers || []).filter((teacher) => teacher.status === 'Inactive').length;
+    document.getElementById('adminInactiveCount').textContent = String(inactiveStudents + inactiveTeachers);
+  }
+  const activityBody = document.getElementById('adminRecentActivities');
+  if (activityBody) {
+    const activities = (data.activities || []).slice(0, 5);
+    activityBody.innerHTML = activities.length ? activities.map((activity) => `
+      <tr>
+        <td>${escapeHtml(activity.activity || 'Activity')}</td>
+        <td>${escapeHtml(activity.role || '—')}</td>
+        <td>${escapeHtml(activity.user || activity.actorName || '—')}</td>
+        <td>${escapeHtml(activity.date || activity.timestamp || '—')}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="empty-state">No recent activities recorded.</td></tr>';
+  }
+  if (document.getElementById('adminHealthClasses')) {
+    document.getElementById('adminHealthClasses').textContent = String(getActiveClasses(data).length);
+  }
+  if (document.getElementById('adminHealthSubjects')) {
+    document.getElementById('adminHealthSubjects').textContent = String(getActiveSubjects(data).length);
+  }
+  if (document.getElementById('adminHealthCbt')) {
+    document.getElementById('adminHealthCbt').textContent = String((data.cbtResults || []).length);
+  }
+  if (document.getElementById('adminHealthNotifications')) {
+    document.getElementById('adminHealthNotifications').textContent = String((data.notifications || []).length);
+  }
+  const classPopulation = document.getElementById('adminClassPopulation');
+  if (classPopulation) {
+    const classes = getActiveClasses(data);
+    classPopulation.innerHTML = classes.length ? classes.map((className) => {
+      const students = (data.students || []).filter((student) =>
+        student.status !== 'Inactive'
+        && normalizeClassName(student.className) === normalizeClassName(className)).length;
+      const teachers = (data.teachers || []).filter((teacher) =>
+        teacher.status !== 'Inactive'
+        && (teacher.assignedClasses || []).some((assigned) =>
+          normalizeClassName(assigned) === normalizeClassName(className))).length;
+      return `<tr><td>${escapeHtml(className)}</td><td>${students}</td><td>${teachers}</td></tr>`;
+    }).join('') : '<tr><td colspan="3" class="empty-state">No active classes.</td></tr>';
+  }
+  renderSmartActions('adminSmartActions', getAdminSmartActions(data));
+}
+
+function getAdminSmartActions(data) {
+  const actions = [];
+  const classes = getActiveClasses(data);
+  const activeTeachers = (data.teachers || []).filter((teacher) => teacher.status !== 'Inactive');
+  const activeStudents = (data.students || []).filter((student) => student.status !== 'Inactive');
+  const session = getCurrentSession(data);
+
+  if (!session) {
+    actions.push({
+      priority: 'attention',
+      title: 'Set the active academic session',
+      description: 'A current session helps staff organize score entry and student reports.',
+      href: 'admin-settings.html'
+    });
+  }
+  if (!classes.length) {
+    actions.push({
+      priority: 'attention',
+      title: 'Add active classes',
+      description: 'Create classes before assigning students and teachers.',
+      href: 'admin-classes.html'
+    });
+  } else {
+    const emptyClasses = classes.filter((className) => !activeStudents.some((student) =>
+      normalizeClassName(student.className) === normalizeClassName(className)));
+    if (emptyClasses.length) {
+      actions.push({
+        priority: 'normal',
+        title: `${emptyClasses.length} active class${emptyClasses.length === 1 ? '' : 'es'} without active students`,
+        description: `Review enrollment for ${emptyClasses.slice(0, 3).join(', ')}.`,
+        href: 'admin-students.html'
+      });
+    }
+    const unstaffedClasses = classes.filter((className) => !activeTeachers.some((teacher) => {
+      const teacherClasses = [...(teacher.assignedClasses || []), teacher.className].filter(Boolean);
+      return teacherClasses.some((assigned) => normalizeClassName(assigned) === normalizeClassName(className));
+    }));
+    if (unstaffedClasses.length) {
+      actions.push({
+        priority: 'normal',
+        title: `${unstaffedClasses.length} active class${unstaffedClasses.length === 1 ? '' : 'es'} without an assigned teacher`,
+        description: `Review teacher assignments for ${unstaffedClasses.slice(0, 3).join(', ')}.`,
+        href: 'admin-teachers.html'
+      });
+    }
+  }
+  if (!activeTeachers.length) {
+    actions.push({
+      priority: 'attention',
+      title: 'No active teachers found',
+      description: 'Add or reactivate staff so classes can be assigned.',
+      href: 'admin-teachers.html'
+    });
+  }
+  if (!(data.questions || []).length) {
+    actions.push({
+      priority: 'normal',
+      title: 'No CBT questions have been added',
+      description: 'Create an assessment when your classes are ready.',
+      href: 'admin-cbt.html'
+    });
+  }
+  const inactiveCount = (data.students || []).filter((student) => student.status === 'Inactive').length
+    + (data.teachers || []).filter((teacher) => teacher.status === 'Inactive').length;
+  if (inactiveCount) {
+    actions.push({
+      priority: 'normal',
+      title: `${inactiveCount} inactive account${inactiveCount === 1 ? '' : 's'} to review`,
+      description: 'Confirm that these accounts should remain inactive.',
+      href: 'admin-students.html'
+    });
+  }
+  return actions;
 }
 
 // ===== Delete / erase helpers (admin) =====
