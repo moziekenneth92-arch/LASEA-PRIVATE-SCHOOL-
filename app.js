@@ -3783,11 +3783,11 @@ function renderAdminStudents() {
         <td>${escapeHtml(student.className)}</td>
         <td>${escapeHtml(student.dateOfBirth || 'Not provided')}</td>
         <td>${escapeHtml(student.session)}</td>
-        <td><span class="badge ${student.status === 'Inactive' ? 'default' : 'success'}">${escapeHtml(student.status || 'Active')}</span></td>
+        <td><span class="badge account-status-pill ${student.status === 'Inactive' ? 'is-inactive' : 'is-active'}">${escapeHtml(student.status || 'Active')}</span></td>
         <td><div class="row-actions">
           <button type="button" data-student-action="view" data-student-id="${escapeHtml(student.id)}">View</button>
           <button type="button" data-student-action="edit" data-student-id="${escapeHtml(student.id)}">Edit</button>
-          <button type="button" class="${student.status === 'Inactive' ? 'btn-primary' : 'danger'}" data-student-status="${escapeHtml(student.id)}">${student.status === 'Inactive' ? 'Activate' : 'Deactivate'}</button>
+          <button type="button" class="status-action ${student.status === 'Inactive' ? 'status-action--activate' : 'status-action--deactivate'}" data-student-status="${escapeHtml(student.id)}">${student.status === 'Inactive' ? 'Activate' : 'Deactivate'}</button>
           <button type="button" class="danger" data-student-delete="${escapeHtml(student.id)}">Delete</button>
         </div></td>
       </tr>
@@ -4059,13 +4059,13 @@ function renderAdminTeachers() {
         <td>${escapeHtml(teacher.name)}</td>
         <td>${escapeHtml(getTeacherAssignedSubjects(teacher).join(', '))}</td>
         <td>${escapeHtml(getTeacherAssignedClasses(teacher).join(', '))}</td>
-        <td><span class="badge ${teacher.status === 'Active' ? 'success' : 'default'}">${escapeHtml(teacher.status || 'Active')}</span></td>
+        <td><span class="badge account-status-pill ${teacher.status === 'Inactive' ? 'is-inactive' : 'is-active'}">${escapeHtml(teacher.status || 'Active')}</span></td>
         <td><div class="row-actions">
           <button type="button" data-teacher-action="view" data-teacher-id="${escapeHtml(teacher.id)}">View</button>
           <button type="button" data-teacher-action="edit" data-teacher-id="${escapeHtml(teacher.id)}">Edit</button>
           <button type="button" data-teacher-action="photo" data-teacher-id="${escapeHtml(teacher.id)}">Photo</button>
           <input id="teacher-photo-${escapeHtml(teacher.id)}" type="file" accept="image/*" data-teacher-photo="${escapeHtml(teacher.id)}" hidden>
-          <button type="button" class="danger" data-teacher-action="toggle-status" data-teacher-id="${escapeHtml(teacher.id)}">${teacher.status === 'Inactive' ? 'Activate' : 'Deactivate'}</button>
+          <button type="button" class="status-action ${teacher.status === 'Inactive' ? 'status-action--activate' : 'status-action--deactivate'}" data-teacher-action="toggle-status" data-teacher-id="${escapeHtml(teacher.id)}">${teacher.status === 'Inactive' ? 'Activate' : 'Deactivate'}</button>
           <button type="button" class="danger" data-teacher-action="delete" data-teacher-id="${escapeHtml(teacher.id)}">Delete</button>
         </div></td>
       </tr>
@@ -4291,9 +4291,9 @@ function renderAdminClasses() {
       return `
         <tr>
           <td>${escapeHtml(className)}</td>
-          <td><span class="badge ${inactive ? 'default' : 'success'}">${inactive ? 'Inactive' : 'Active'}</span></td>
+          <td><span class="badge account-status-pill ${inactive ? 'is-inactive' : 'is-active'}">${inactive ? 'Inactive' : 'Active'}</span></td>
           <td><div class="row-actions">
-            <button type="button" class="${inactive ? 'btn-primary' : 'danger'}" data-class-status="${escapeHtml(className)}">${inactive ? 'Activate' : 'Deactivate'}</button>
+            <button type="button" class="status-action ${inactive ? 'status-action--activate' : 'status-action--deactivate'}" data-class-status="${escapeHtml(className)}">${inactive ? 'Activate' : 'Deactivate'}</button>
             <button type="button" class="danger" data-class-delete="${escapeHtml(className)}">Delete</button>
           </div></td>
         </tr>
@@ -4373,9 +4373,9 @@ function renderAdminSubjects() {
       return `
         <tr>
           <td>${escapeHtml(subject)}</td>
-          <td><span class="badge ${inactive ? 'default' : 'success'}">${inactive ? 'Inactive' : 'Active'}</span></td>
+          <td><span class="badge account-status-pill ${inactive ? 'is-inactive' : 'is-active'}">${inactive ? 'Inactive' : 'Active'}</span></td>
           <td><div class="row-actions">
-            <button type="button" class="${inactive ? 'btn-primary' : 'danger'}" data-subject-status="${escapeHtml(subject)}">${inactive ? 'Activate' : 'Deactivate'}</button>
+            <button type="button" class="status-action ${inactive ? 'status-action--activate' : 'status-action--deactivate'}" data-subject-status="${escapeHtml(subject)}">${inactive ? 'Activate' : 'Deactivate'}</button>
             <button type="button" class="danger" data-subject-delete="${escapeHtml(subject)}">Delete</button>
           </div></td>
         </tr>
