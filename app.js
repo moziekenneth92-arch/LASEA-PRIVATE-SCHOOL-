@@ -2542,7 +2542,7 @@ function renderTeacherStudents() {
         <td>${escapeHtml(student.dateOfBirth || 'Not provided')}</td>
         <td>${escapeHtml(student.className)}</td>
         <td>${escapeHtml(student.session || 'Not provided')}</td>
-        <td><span class="badge success">${escapeHtml(student.status)}</span></td>
+        <td><span class="badge account-status-pill ${student.status === 'Inactive' ? 'is-inactive' : 'is-active'}">${escapeHtml(student.status || 'Active')}</span></td>
       </tr>
     `).join('');
   }
