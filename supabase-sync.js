@@ -197,6 +197,9 @@
 
   /* ------------------------------------------------------------ login/logout */
   async function login(role, id, password) {
+    me = null;
+    ctx = null;
+    snapshot = null;
     const code = String(id || '').trim().toUpperCase();
     const email = loginEmail(id);
     const secret = String(password || '');
@@ -265,6 +268,8 @@
     }
     const pending = sb.auth.signOut();
     clearLocal();
+    me = null;
+    ctx = null;
     snapshot = null;
     return pending.catch(() => {});
   }
@@ -272,12 +277,32 @@
   /* -------------------------------------------------------------------- boot */
   function goLogin(role) {
     const r = role || String(document.body.dataset.page || '').split('-')[0];
-    window.location.href = /^(student|teacher|admin)$/.test(r) ? r + '-login.html' : 'index.html';
+    const destination = /^(student|teacher|admin)$/.test(r) ? r + '-login.html' : 'index.html';
+    setTimeout(() => navigateToPortal(destination, { replace: true }), 0);
+  }
+
+  function navigateToPortal(destination, options) {
+    if (window.PortalRouter) return window.PortalRouter.navigate(destination, options);
+    if (options && options.replace) window.location.replace(destination);
+    else window.location.href = destination;
   }
 
   async function boot(page) {
-    if (!/^(student|teacher|admin)-/.test(page || '')) return true;   // landing + login pages need no data
+    if (!/^(student|teacher|admin)-/.test(page || '')) {
+      hideLoading();
+      return true;
+    }
     const expectedRole = page.split('-')[0];
+    if (me && lower(me.role) === expectedRole && snapshot && ctx) {
+      const { data: activeSession, error: sessionError } = await sb.auth.getSession();
+      if (!sessionError && activeSession.session) {
+        hideLoading();
+        return true;
+      }
+      me = null;
+      ctx = null;
+      snapshot = null;
+    }
     showLoading();
     try {
       const { data: sessionData } = await sb.auth.getSession();
@@ -292,7 +317,7 @@
       if (!profile) { await sb.auth.signOut(); clearLocal(); goLogin(expectedRole); return false; }
       if (isInactive(profile.status)) { await sb.auth.signOut(); clearLocal(); goLogin(expectedRole); return false; }
       if (lower(profile.role) !== expectedRole) {
-        window.location.href = lower(profile.role) + '-dashboard.html';
+        setTimeout(() => navigateToPortal(lower(profile.role) + '-dashboard.html', { replace: true }), 0);
         return false;
       }
       me = profile;
@@ -352,6 +377,7 @@
 
   // Called by app.js after it has normalised the cache, so later comparisons start from the same shape.
   function markReady() {
+    if (running || dirty) return;
     try { snapshot = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { snapshot = null; }
   }
 
