@@ -4413,3 +4413,575 @@ tr td {
     transition-duration: 0.01ms !important;
   }
 }
+
+body.landing-page {
+  min-height: 100vh;
+  margin: 0;
+  color: #171717;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.96), transparent 58%),
+    linear-gradient(145deg, #f8f8f8, #e9e9e9);
+}
+
+.welcome-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.welcome-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 28px 0;
+}
+
+.welcome-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #171717;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.welcome-brand img {
+  width: 40px;
+  height: 40px;
+}
+
+.welcome-label {
+  color: #737373;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.welcome-main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px;
+}
+
+.role-dialog {
+  width: min(100%, 980px);
+  padding: clamp(28px, 6vw, 64px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.04);
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.role-dialog[hidden] {
+  display: none;
+}
+
+.role-dialog.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.role-heading {
+  max-width: 600px;
+  margin: 0 auto 38px;
+  text-align: center;
+}
+
+.role-eyebrow {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: #777;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.role-heading h1 {
+  margin: 0;
+  color: #141414;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 750;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+}
+
+.role-heading p {
+  margin: 14px 0 0;
+  color: #696969;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.role-card {
+  display: flex;
+  min-height: 218px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 25px;
+  border: 1px solid #e6e6e6;
+  border-radius: 18px;
+  background: #fff;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.role-card:hover {
+  transform: translateY(-5px);
+  border-color: #bdbdbd;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.08);
+}
+
+.role-number {
+  color: #a0a0a0;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+.role-card h2 {
+  margin: 19px 0 9px;
+  color: #171717;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.role-card p {
+  flex: 1;
+  margin: 0 0 22px;
+  color: #737373;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.role-login {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 1px solid #171717;
+  border-radius: 9px;
+  background: #171717;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.role-login:hover {
+  transform: translateY(-1px);
+  background: #393939;
+}
+
+.welcome-footer {
+  padding: 18px 24px 24px;
+  color: #777;
+  font-size: 12px;
+  text-align: center;
+}
+
+.brand-splash {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15, 15, 15, 0.62);
+  backdrop-filter: blur(8px);
+  opacity: 1;
+  transition: opacity 500ms ease, visibility 500ms ease;
+}
+
+.brand-splash.is-leaving {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.splash-card {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: min(100%, 520px);
+  min-height: 270px;
+  align-content: center;
+  padding: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 26px;
+  background: linear-gradient(155deg, #303030, #161616);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  animation: splash-pop 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.splash-card img {
+  width: 82px;
+  height: 82px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.splash-title {
+  min-height: 1.25em;
+  font-size: clamp(20px, 4vw, 30px);
+  font-weight: 750;
+  letter-spacing: 0.025em;
+  text-align: center;
+}
+
+.splash-title::after {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 5px;
+  background: currentColor;
+  content: "";
+  vertical-align: -0.12em;
+  animation: caret-blink 750ms steps(2, start) infinite;
+}
+
+@keyframes splash-pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes caret-blink {
+  to { visibility: hidden; }
+}
+
+@media (max-width: 720px) {
+  .welcome-header {
+    width: calc(100% - 36px);
+    padding: 20px 0;
+  }
+
+  .welcome-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .welcome-main {
+    padding: 16px;
+  }
+
+  .role-dialog {
+    padding: 30px 22px;
+    border-radius: 22px;
+  }
+
+  .role-heading {
+    margin-bottom: 25px;
+  }
+
+  .role-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .role-card {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .role-card h2 {
+    margin: 12px 0 5px;
+  }
+
+  .role-card p {
+    margin-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-dialog,
+  .role-card,
+  .role-login,
+  .brand-splash {
+    transition: none;
+  }
+
+  .splash-card {
+    animation-duration: 1ms;
+  }
+}
+
+.theme-toggle {
+  position: fixed;
+  z-index: 9;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 42px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #d3d3d3;
+  border-radius: 999px;
+  background: #fff;
+  color: #191919;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-2px);
+}
+
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html[data-theme="dark"] body {
+    --primary: #f0f0f0;
+    --primary-dark: #ffffff;
+    --primary-soft: #2b2b2b;
+    --secondary: #e7e7e7;
+    --secondary-soft: #c8c8c8;
+    --muted: #a6a6a6;
+    --surface: #1d1d1d;
+    --surface-alt: #252525;
+    --border: #3a3a3a;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    background: #121212;
+    color: #e7e7e7;
+  }
+
+  html[data-theme="dark"] body[data-page^="admin-"],
+  html[data-theme="dark"] body[data-page^="student-"],
+  html[data-theme="dark"] body[data-page^="teacher-"] {
+    --primary: #eeeeee;
+    --primary-dark: #ffffff;
+    --primary-soft: #303030;
+    --secondary: #e7e7e7;
+    --secondary-soft: #c8c8c8;
+    --muted: #a6a6a6;
+    --surface: #1d1d1d;
+    --surface-alt: #252525;
+    --border: #3a3a3a;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    background: #121212;
+  }
+
+  html[data-theme="dark"] body.login-page[data-page="login"] {
+    --primary: #eeeeee;
+    --primary-dark: #ffffff;
+    --primary-soft: #303030;
+    --secondary: #e7e7e7;
+    --muted: #a6a6a6;
+    --surface: #1d1d1d;
+    --surface-alt: #252525;
+    --border: #3a3a3a;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  html[data-theme="dark"] body.landing-page,
+  html[data-theme="dark"] body.login-page {
+    background: #121212;
+    background-image:
+      radial-gradient(circle at 1px 1px, #2b2b2b 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  html[data-theme="dark"] .welcome-brand,
+  html[data-theme="dark"] .role-heading h1,
+  html[data-theme="dark"] .role-card h2,
+  html[data-theme="dark"] .role-login,
+  html[data-theme="dark"] .page-title,
+  html[data-theme="dark"] .brand,
+  html[data-theme="dark"] .main-nav,
+  html[data-theme="dark"] .main-nav a,
+  html[data-theme="dark"] .hero-copy h1,
+  html[data-theme="dark"] .section-heading h2,
+  html[data-theme="dark"] .feature-card h3,
+  html[data-theme="dark"] .portal-card h2,
+  html[data-theme="dark"] .card-header h3,
+  html[data-theme="dark"] .stat-card h3,
+  html[data-theme="dark"] label {
+    color: #f0f0f0;
+  }
+
+  html[data-theme="dark"] .welcome-label,
+  html[data-theme="dark"] .welcome-footer,
+  html[data-theme="dark"] .role-heading p,
+  html[data-theme="dark"] .role-card p,
+  html[data-theme="dark"] .role-number,
+  html[data-theme="dark"] .role-eyebrow,
+  html[data-theme="dark"] .muted,
+  html[data-theme="dark"] .hero-copy p,
+  html[data-theme="dark"] .eyebrow,
+  html[data-theme="dark"] .label,
+  html[data-theme="dark"] .stat-card .small-label {
+    color: #aaa;
+  }
+
+  html[data-theme="dark"] .site-header,
+  html[data-theme="dark"] .topbar,
+  html[data-theme="dark"] body[data-page^="admin-"] .topbar,
+  html[data-theme="dark"] body[data-page^="student-"] .topbar,
+  html[data-theme="dark"] body[data-page^="teacher-"] .topbar {
+    border-color: #373737;
+    background: rgba(25, 25, 25, 0.96);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+  }
+
+  html[data-theme="dark"] .main-panel,
+  html[data-theme="dark"] .content {
+    background: #121212;
+  }
+
+  html[data-theme="dark"] .sidebar {
+    background: linear-gradient(165deg, #171717 0%, #202020 58%, #292929 100%);
+  }
+
+  html[data-theme="dark"] .sidebar a.active {
+    border-color: #454545;
+    background: #303030;
+    color: #fff;
+    box-shadow: none;
+  }
+
+  html[data-theme="dark"] .sidebar a.active .nav-icon {
+    border-color: #4a4a4a;
+    background: #383838;
+    color: #fff;
+  }
+
+  html[data-theme="dark"] .sidebar .sidebar-header button {
+    border-color: #4a4a4a;
+    background: #303030;
+    color: #fff;
+  }
+
+  html[data-theme="dark"] :is(
+    .panel-card,
+    .feature-card,
+    .portal-card,
+    .login-card,
+    .card,
+    .stat-card,
+    .table-card,
+    .form-card,
+    .quick-nav-dialog,
+    .modal-box,
+    .result-report,
+    .result-report-header,
+    .filter-bar,
+    .role-dialog,
+    .role-card,
+    .list-item
+  ) {
+    border-color: #3a3a3a;
+    background-color: #1d1d1d;
+    color: #e7e7e7;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  html[data-theme="dark"] .result-report-header,
+  html[data-theme="dark"] .list-item,
+  html[data-theme="dark"] th,
+  html[data-theme="dark"] .filter-bar {
+    background: #252525;
+  }
+
+  html[data-theme="dark"] .user-chip {
+    border-color: #454545;
+    background: #303030;
+    color: #ededed;
+  }
+
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea,
+  html[data-theme="dark"] .row-actions button,
+  html[data-theme="dark"] .row-actions a,
+  html[data-theme="dark"] .btn-secondary {
+    border-color: #484848;
+    background-color: #242424;
+    color: #ededed;
+  }
+
+  html[data-theme="dark"] input::placeholder,
+  html[data-theme="dark"] textarea::placeholder {
+    color: #999;
+  }
+
+  html[data-theme="dark"] th,
+  html[data-theme="dark"] td {
+    border-color: #3b3b3b;
+    color: #dedede;
+  }
+
+  html[data-theme="dark"] tr:hover td,
+  html[data-theme="dark"] .cbt-upcoming-item:hover,
+  html[data-theme="dark"] .btn-secondary:hover {
+    background: #303030;
+  }
+
+  html[data-theme="dark"] .site-footer {
+    border-color: #383838;
+    background: #181818;
+    color: #c7c7c7;
+  }
+
+  html[data-theme="dark"] .site-footer h3,
+  html[data-theme="dark"] .site-footer h4,
+  html[data-theme="dark"] .site-footer a {
+    color: #f0f0f0;
+  }
+
+  html[data-theme="dark"] .theme-toggle {
+    border-color: #555;
+    background: #242424;
+    color: #f2f2f2;
+  }
+
+  html[data-theme="dark"] .role-login {
+    border-color: #eee;
+    background: #eee;
+    color: #161616;
+  }
+
+  html[data-theme="dark"] .role-login:hover {
+    background: #d3d3d3;
+  }
+
+  html[data-theme="dark"] body.login-page[data-page="login"] .login-card {
+    border-color: #3a3a3a;
+    background: #1d1d1d;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+
+  html[data-theme="dark"] body.login-page[data-page="login"] .login-card > .text-link {
+    border-color: #3a3a3a;
+    color: #d0d0d0;
+  }
+
+  html[data-theme="dark"] body.login-page[data-page="login"] .login-card .btn-primary {
+    border-color: #eee;
+    background: #eee;
+    color: #161616;
+  }
+
+  html[data-theme="dark"] body.login-page[data-page="login"] .login-card .btn-primary:hover {
+    background: #d3d3d3;
+  }
+}
