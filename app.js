@@ -294,6 +294,39 @@ function renderSchoolName() {
   });
 }
 
+function initializeThemeToggle() {
+  const savedTheme = localStorage.getItem('schoolPortalTheme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initialTheme = savedTheme === 'dark' || savedTheme === 'light'
+    ? savedTheme
+    : prefersDark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = initialTheme;
+  document.documentElement.style.colorScheme = initialTheme;
+
+  if (document.getElementById('theme-toggle')) return;
+
+  const toggle = document.createElement('button');
+  toggle.id = 'theme-toggle';
+  toggle.className = 'theme-toggle';
+  toggle.type = 'button';
+  toggle.addEventListener('click', function () {
+    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('schoolPortalTheme', nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    document.documentElement.style.colorScheme = nextTheme;
+    updateThemeToggle(toggle, nextTheme);
+  });
+  document.body.appendChild(toggle);
+  updateThemeToggle(toggle, initialTheme);
+}
+
+function updateThemeToggle(toggle, theme) {
+  const targetTheme = theme === 'dark' ? 'light' : 'dark';
+  toggle.textContent = `Switch to ${targetTheme} mode`;
+  toggle.setAttribute('aria-label', `Switch to ${targetTheme} mode`);
+  toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+}
+
 function applyCompanyBranding() {
   const companyName = 'Bluship Media Group';
   if (!document.title.includes(companyName)) {
@@ -317,6 +350,7 @@ async function startPortalApp() {
   if (portalStartupInProgress) return;
   portalStartupInProgress = true;
   try {
+    initializeThemeToggle();
     applyCompanyBranding();
     if (!portalInvalidListenerAttached) {
       document.addEventListener('invalid', (event) => {
