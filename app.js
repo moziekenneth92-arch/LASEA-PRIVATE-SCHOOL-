@@ -570,7 +570,10 @@ async function startPortalApp() {
     }
     if (window.PortalSync) {
       const ready = await window.PortalSync.boot(document.body.dataset.page || 'landing');
-      if (!ready) return false;
+      if (!ready) {
+        hideLoginLoader();
+        return false;
+      }
     }
     ensureData();
     if (window.PortalSync) window.PortalSync.markReady();
@@ -2566,6 +2569,7 @@ function renderTeacherSubjects() {
 }
 
 function renderEnterScoresPage() {
+  document.getElementById('databaseSavedNotification')?.classList.remove('is-visible');
   const tableHead = document.getElementById('scoreTableHead');
   const table = document.getElementById('scoreTableBody');
   const classSelect = document.getElementById('scoreClassSelect');
@@ -2717,6 +2721,7 @@ function renderEnterScoresPage() {
       });
       result.saved += 1;
     });
+    if (result.invalid.length) return result;
 
     const skills = (group) => Object.fromEntries([...detailsBox.querySelectorAll(`[data-skill-group="${group}"]`)]
       .filter((select) => select.value !== '').map((select) => [select.dataset.skill, Number(select.value)]));
@@ -2741,6 +2746,7 @@ function renderEnterScoresPage() {
 
   // Live total and grade while typing, plus absent-days calculation.
   sheet.addEventListener('input', (event) => {
+    status.textContent = '';
     const row = event.target.closest('tr[data-subject-row]');
     if (row) {
       const values = ['ca1', 'ca2', 'exam'].map((field) => row.querySelector(`[data-field="${field}"]`).value);
@@ -2761,31 +2767,38 @@ function renderEnterScoresPage() {
     updateAbsent();
   });
 
-  // Autosave whenever a field is committed.
-  sheet.addEventListener('change', () => {
-    const result = saveCurrent();
-    if (result.invalid.length) {
-      status.textContent = '';
-      showErrorModal(`Enter all three scores for: ${result.invalid.join(', ')}. 1st CA and 2nd CA must be up to ${CA_MAX}; exam must be up to ${EXAM_MAX}.`);
-      return;
-    }
-    status.textContent = `Autosaved scores and report details for ${result.student?.name || 'student'}.`;
-  });
-
-  classSelect.addEventListener('change', () => { fillStudents(); renderSheet(); });
-  [studentSelect, termSelect, sessionSelect].forEach((select) => select.addEventListener('change', renderSheet));
-
-  document.getElementById('saveScores').addEventListener('click', () => {
-    const result = saveCurrent();
-    if (result.invalid.length) {
-      showErrorModal(`Enter valid scores for: ${result.invalid.join(', ')}.`);
-      return;
-    }
-    showToast(`Report details saved for ${result.student?.name || 'student'}.`);
-    status.textContent = result.saved
-      ? `Saved ${result.saved} subject results and report details for ${result.student?.name || 'student'}.`
-      : `Saved report details for ${result.student?.name || 'student'}.`;
+  classSelect.addEventListener('change', () => {
+    status.textContent = '';
+    fillStudents();
     renderSheet();
+  });
+  [studentSelect, termSelect, sessionSelect].forEach((select) => select.addEventListener('change', () => {
+    status.textContent = '';
+    renderSheet();
+  }));
+
+  document.getElementById('saveScores').addEventListener('click', async () => {
+    const result = saveCurrent();
+    if (result.invalid.length) {
+      showErrorModal(`Complete or clear the scores for: ${result.invalid.join(', ')}. 1st CA and 2nd CA must be up to ${CA_MAX}; exam must be up to ${EXAM_MAX}.`);
+      return;
+    }
+    const saveButton = document.getElementById('saveScores');
+    saveButton.disabled = true;
+    status.textContent = 'Saving to database...';
+    try {
+      const errors = window.PortalSync ? await window.PortalSync.flush() : [];
+      if (errors.length) {
+        status.textContent = 'Database save failed. See the error message.';
+        return;
+      }
+      status.textContent = result.saved
+        ? `Saved ${result.saved} subject results and report details for ${result.student?.name || 'student'}.`
+        : `Saved report details for ${result.student?.name || 'student'}.`;
+      renderSheet();
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 
   document.getElementById('downloadCsvTemplate').addEventListener('click', () => {
