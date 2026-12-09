@@ -14,6 +14,8 @@ Back and Forward continue to work. React is loaded from jsDelivr, so the browser
 needs internet access. Serve the files over HTTP/HTTPS; opening HTML files directly
 with file:// keeps the legacy full-page navigation because browsers block the
 fetches needed by the client-side router.
+Teacher scores are entered without database notifications while typing and are
+sent when the floating Save to database button is pressed.
 
 SCHOOL PORTAL - SUPABASE SETUP
 ==============================
