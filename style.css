@@ -5203,3 +5203,176 @@ body.landing-page {
     bottom: calc(var(--role-bottom-nav-space, 132px) + 1rem + 4.25rem + 0.75rem + env(safe-area-inset-bottom));
   }
 }
+
+body[data-page="teacher-results"] .teacher-results-card {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.teacher-results-heading {
+  margin-bottom: 1.15rem;
+  padding: 0.1rem 0 1rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+}
+
+.teacher-results-eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--primary-dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.teacher-results-heading h2 {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 1.2rem;
+}
+
+.teacher-results-heading p:last-child {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.teacher-results-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.8rem;
+  margin-bottom: 1.1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+}
+
+.teacher-results-filter-bar .filter-group {
+  min-width: 0;
+}
+
+.teacher-results-actions {
+  display: flex;
+  align-items: end;
+  gap: 0.55rem;
+}
+
+.teacher-results-actions .btn {
+  white-space: nowrap;
+}
+
+.teacher-results-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.teacher-results-table {
+  min-width: 960px;
+}
+
+.teacher-results-table thead tr:first-child th {
+  background: var(--surface-alt);
+  color: var(--secondary);
+  text-align: center;
+}
+
+.teacher-results-table thead tr:first-child th[rowspan] {
+  text-align: left;
+}
+
+.teacher-results-table thead tr:nth-child(2) th {
+  background: var(--surface);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.teacher-results-table th,
+.teacher-results-table td {
+  padding: 0.7rem 0.65rem;
+  vertical-align: middle;
+}
+
+.teacher-results-table tbody tr:nth-child(even) td {
+  background: var(--surface-alt);
+}
+
+.teacher-results-table tbody td:first-child {
+  min-width: 170px;
+  font-weight: 600;
+}
+
+.teacher-results-table tbody td:nth-child(n + 6):not(:nth-child(5n + 10)) {
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .teacher-results-heading {
+    margin-bottom: 0.9rem;
+  }
+
+  .teacher-results-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-results-actions {
+    grid-column: 1 / -1;
+  }
+
+  .teacher-results-actions .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .teacher-results-filter-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teacher-results-actions {
+    grid-column: auto;
+  }
+}
+
+.account-status-pill {
+  min-width: 4.5rem;
+  justify-content: center;
+  border: 1px solid transparent;
+  color: #fff;
+}
+
+.account-status-pill.is-active {
+  border-color: #15803d;
+  background: #16a34a;
+  color: #fff;
+}
+
+.account-status-pill.is-inactive {
+  border-color: #b91c1c;
+  background: #dc2626;
+  color: #fff;
+}
+
+body[data-page^="admin-"] .row-actions button.status-action {
+  border-color: transparent;
+  color: #fff;
+}
+
+body[data-page^="admin-"] .row-actions button.status-action--activate {
+  border-color: #15803d;
+  background: #16a34a;
+}
+
+body[data-page^="admin-"] .row-actions button.status-action--activate:hover {
+  background: #15803d;
+}
+
+body[data-page^="admin-"] .row-actions button.status-action--deactivate {
+  border-color: #b91c1c;
+  background: #dc2626;
+}
+
+body[data-page^="admin-"] .row-actions button.status-action--deactivate:hover {
+  background: #b91c1c;
+}
