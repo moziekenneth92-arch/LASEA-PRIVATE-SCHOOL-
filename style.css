@@ -3228,8 +3228,26 @@ body[data-page="teacher-enter-scores"] .score-entry-card {
 }
 
 .score-save-bar {
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 80;
+  width: min(620px, calc(100vw - 2.5rem));
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 35px rgb(0 0 0 / 18%);
+}
+
+.score-save-bar .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+body[data-page="teacher-enter-scores"] .score-entry-card {
+  padding-bottom: 6rem;
 }
 
 @media (max-width: 800px) {
@@ -3261,6 +3279,13 @@ body[data-page="teacher-enter-scores"] .score-entry-card {
   .score-save-bar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .score-save-bar {
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: auto;
   }
 
   .score-entry-tools .btn,
