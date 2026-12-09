@@ -977,6 +977,8 @@
             changes.photo_url = newPhoto;
           }
           if (Object.keys(changes).length) await must(sb.from('profiles').update(changes).eq('id', old._uid), 'update ' + singular);
+          const profile = ctx.profileById.get(old._uid);
+          if (profile) Object.assign(profile, changes);
           if (newPhoto) patch.photos[user.id] = newPhoto;
           const merged = { ...old, name: user.name, status: user.status, dateOfBirth: user.dateOfBirth, session: user.session, className: user.className, photoDataUrl: newPhoto || old.photoDataUrl };
           if (singular === 'teacher') {
@@ -1194,13 +1196,17 @@
           : notice.eventType === 'cbt_result_ready' ? 'CBT results -'
             : 'questions -';
         if (errors.some((error) => error.startsWith(requiredStep))) continue;
-        const recipientId = uidOf(notice.recipientId);
-        const recipientClassId = classId(notice.className);
+        const old = notice.eventKey
+          ? snap.notifications.find((item) => item.eventKey === notice.eventKey)
+          : null;
+        if (old && (old.readAt || '') === (notice.readAt || '')) continue;
+        const recipient = ctx.profileByCode.get(String(notice.recipientId || '').toUpperCase());
+        const recipientId = recipient ? recipient.id : null;
+        const recipientClassId = recipient ? recipient.class_id : null;
         if (!notice.eventKey || !recipientId || !recipientClassId) {
           errors.push('Notification skipped for ' + (notice.recipientId || 'unknown student') + ' (student or class not on the server yet)');
           continue;
         }
-        const old = snap.notifications.find((item) => item.eventKey === notice.eventKey);
         if (!old) {
           const row = {
             recipient_id: recipientId,
