@@ -540,6 +540,19 @@ function upsertAcademicResult(data, result) {
 }
 
 function attachGlobalActions() {
+  const setPageLoadingState = (isLoading) => {
+    document.body.classList.toggle('portal-loading', isLoading);
+    [...document.body.children].forEach((element) => {
+      if (element.id === 'pagePreloader') return;
+      if (isLoading && !element.hasAttribute('inert')) {
+        element.setAttribute('inert', '');
+        element.dataset.portalLoadingInert = 'true';
+      } else if (!isLoading && element.dataset.portalLoadingInert === 'true') {
+        element.removeAttribute('inert');
+        delete element.dataset.portalLoadingInert;
+      }
+    });
+  };
   const showPagePreloader = () => {
     let preloader = document.getElementById('pagePreloader');
     if (!preloader) {
@@ -548,7 +561,7 @@ function attachGlobalActions() {
       preloader.className = 'page-preloader';
       preloader.setAttribute('role', 'status');
       preloader.setAttribute('aria-live', 'polite');
-      preloader.innerHTML = `<img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><span class="page-preloader-message">Loading...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
+      preloader.innerHTML = `<div class="page-preloader-brand"><img class="page-preloader-logo" src="${PORTAL_LOGO_URL}" alt="" /><strong>Bluship Media Group</strong></div><span class="page-preloader-message">Loading your portal...</span><p class="page-preloader-error" hidden></p><button class="btn btn-secondary page-preloader-retry" type="button" hidden>Retry loading</button>`;
       preloader.querySelector('.page-preloader-retry').addEventListener('click', async (event) => {
         const button = event.currentTarget;
         button.disabled = true;
@@ -567,9 +580,20 @@ function attachGlobalActions() {
       });
       document.body.appendChild(preloader);
     }
+    setPageLoadingState(true);
     preloader.classList.add('is-visible');
     preloader.setAttribute('aria-hidden', 'false');
   };
+
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    const preloader = document.getElementById('pagePreloader');
+    if (preloader) {
+      preloader.classList.remove('is-visible');
+      preloader.setAttribute('aria-hidden', 'true');
+    }
+    setPageLoadingState(false);
+  });
 
   document.addEventListener('click', (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
