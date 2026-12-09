@@ -37,6 +37,14 @@
         </header>
 
         <div class="content">
+          <section class="card smart-actions-card" aria-labelledby="teacherSmartActionsTitle">
+            <div class="card-header">
+              <div><h3 id="teacherSmartActionsTitle">Smart next steps</h3><p>Automatic reminders based on your assigned classes and subjects.</p></div>
+              <span class="smart-actions-badge">Updated from portal data</span>
+            </div>
+            <div id="teacherSmartActions" class="smart-actions-list" aria-live="polite"></div>
+          </section>
+
           <div class="stats-grid">
             <div class="stat-card">
               <div class="small-label">My Classes</div>
@@ -67,6 +75,45 @@
               <h3>My Classes</h3>
             </div>
             <ul id="teacherClassList" class="list"></ul>
+          </section>
+
+          <section class="dashboard-grid teacher-dashboard-grid">
+            <div class="card">
+              <div class="card-header"><h3>Quick Actions</h3></div>
+              <div class="quick-grid dashboard-quick-grid">
+                <a class="quick-action" href="teacher-enter-scores.html"><strong>Enter</strong><span>Scores</span></a>
+                <a class="quick-action" href="teacher-results.html"><strong>Review</strong><span>Results</span></a>
+                <a class="quick-action" href="teacher-students.html"><strong>View</strong><span>Students</span></a>
+                <a class="quick-action" href="teacher-cbt-questions.html"><strong>Manage</strong><span>CBT Questions</span></a>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>Teaching Summary</h3></div>
+              <div class="list">
+                <div class="list-item"><span>Academic Results Entered</span><strong id="teacherResultCount">0</strong></div>
+                <div class="list-item"><span>Active Students</span><strong id="teacherActiveStudentCount">0</strong></div>
+                <div class="list-item"><span>Active CBT Tests</span><strong id="teacherActiveCbtCount">0</strong></div>
+                <div class="list-item"><span>Current Session</span><strong id="teacherCurrentSession">Not set</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="dashboard-grid">
+            <div class="table-card">
+              <div class="card-header"><h3>Class Workload</h3><a class="text-link" href="teacher-students.html">View students</a></div>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Class</th><th>Students</th><th>CBT Tests</th></tr></thead>
+                  <tbody id="teacherClassWorkload"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>Recent CBT Completions</h3></div>
+              <div id="teacherRecentCbt" class="list"></div>
+            </div>
           </section>
         </div>
       </main>
