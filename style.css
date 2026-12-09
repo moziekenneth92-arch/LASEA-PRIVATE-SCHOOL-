@@ -1316,36 +1316,66 @@ textarea:focus {
 .page-preloader {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 9999;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.7rem;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--secondary);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  color: #111111;
   font-weight: 600;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.16s ease, visibility 0.16s ease;
 }
 
 .page-preloader.is-visible {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+}
+
+body.portal-loading {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.page-preloader-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.35rem;
+  color: #111111;
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.page-preloader-brand strong {
+  max-width: calc(100vw - 130px);
 }
 
 .page-preloader-logo {
-  width: 76px;
-  height: 76px;
+  width: 58px;
+  height: 58px;
   object-fit: contain;
   animation: page-preloader-roll 1.2s linear infinite;
+}
+
+.page-preloader-message {
+  color: #555555;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .page-preloader-error {
   max-width: min(520px, calc(100vw - 2rem));
   margin: 0.75rem 1rem 0;
-  color: #b91c1c;
+  color: #333333;
   font-weight: 500;
   text-align: center;
   overflow-wrap: anywhere;
