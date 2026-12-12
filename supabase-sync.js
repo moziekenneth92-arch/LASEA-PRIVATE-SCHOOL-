@@ -256,22 +256,28 @@
   }
 
   async function logout() {
-    // Send anything still waiting plus a "Logged out" entry (at most 3 seconds), then sign out.
+    // Keep the session and local cache if pending changes cannot be confirmed.
     const uid = me && me.id;
     const role = me && me.role;
     const name = me && me.full_name;
     if (uid) {
-      await Promise.race([
-        (async () => { await flush(); await writeActivity(uid, role, 'Logged out', name); })(),
-        new Promise((resolve) => setTimeout(resolve, 3000))
-      ]).catch(() => {});
+      if (pushErrors.length && !running && !dirty) queuePush();
+      let timeoutId;
+      const result = await Promise.race([
+        flush().then((errors) => ({ errors })),
+        new Promise((resolve) => { timeoutId = setTimeout(() => resolve({ timedOut: true }), 3000); })
+      ]);
+      clearTimeout(timeoutId);
+      if (result.timedOut) throw new Error('Database save is taking too long. Your session is still active; try logging out again.');
+      if (result.errors.length) throw new Error(`Pending changes were not saved: ${result.errors[0]}`);
+      await writeActivity(uid, role, 'Logged out', name);
     }
-    const pending = sb.auth.signOut();
+    const { error } = await sb.auth.signOut();
+    if (error) throw new Error(connectionErrorMessage(error) || error.message);
     clearLocal();
     me = null;
     ctx = null;
     snapshot = null;
-    return pending.catch(() => {});
   }
 
   /* -------------------------------------------------------------------- boot */
@@ -352,7 +358,9 @@
           }
           return rows;
         })()),
-        grab('portal_notifications', fetchAll('portal_notifications', '*', 'created_at')),
+        grab('portal_notifications', expectedRole === 'teacher'
+          ? Promise.resolve([])
+          : fetchAll('portal_notifications', '*', 'created_at')),
         grab('academic_sessions', fetchAll('academic_sessions', '*', 'id'))
       ]);
 
@@ -1251,12 +1259,9 @@
             created_at: notice.createdAt || new Date().toISOString(),
             read_at: notice.readAt || null
           };
-          const { data: rows, error } = await sb.from('portal_notifications')
-            .insert(row).select('id, event_key, read_at');
+          const { error } = await sb.from('portal_notifications').insert(row);
           if (error && error.code !== '23505') throw new Error('save student notification: ' + error.message);
-          const saved = rows && rows[0];
-          const copy = { ...clone(notice), ...(saved ? { _id: saved.id, readAt: saved.read_at || '' } : {}) };
-          snap.notifications.push(copy);
+          snap.notifications.push(clone(notice));
         } else if ((old.readAt || '') !== (notice.readAt || '')) {
           await must(sb.from('portal_notifications')
             .update({ read_at: notice.readAt || null })
