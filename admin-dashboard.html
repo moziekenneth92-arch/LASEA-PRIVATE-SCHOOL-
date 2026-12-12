@@ -11,17 +11,21 @@
     <div class="page-shell">
       <aside class="sidebar">
         <div class="sidebar-header">
-          <div class="sidebar-brand"><img class="brand-logo" src="logo-white.svg" alt="" /><span>Admin</span></div>
+          <div class="sidebar-brand">
+            <img class="brand-logo" src="logo-white.svg" alt="" />
+            <span class="sidebar-brand-copy"><strong>BLUSHIP</strong><strong>MEDIA</strong><strong>GROUP</strong></span>
+          </div>
           <button class="btn btn-secondary" type="button" data-mobile-menu>☰</button>
         </div>
+        <div class="sidebar-school"><span data-school-name>School Name</span><small>Admin Portal</small></div>
         <nav>
           <a class="active" href="admin-dashboard.html">Dashboard</a>
           <a href="admin-students.html">Students</a>
           <a href="admin-teachers.html">Teachers</a>
           <a href="admin-classes.html">Classes</a>
           <a href="admin-subjects.html">Subjects</a>
-          <a href="admin-cbt.html">CBT</a>
-          <a href="admin-academic-results.html">Academic Results</a>
+          <a href="admin-cbt.html">CBT Exams</a>
+          <a href="admin-academic-results.html">Results</a>
           <a href="admin-activities.html">Activities</a>
           <a href="admin-settings.html">Settings</a>
           <a href="index.html" onclick="logout()">Logout</a>
@@ -30,88 +34,122 @@
 
       <main class="main-panel">
         <header class="topbar">
-          <h1 class="page-title">Admin Portal</h1>
+          <form class="dashboard-search" id="adminDashboardSearch" role="search" autocomplete="off">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+            <input id="adminGlobalSearch" type="search" placeholder="Search student, teacher or class..." aria-label="Search portal" aria-controls="adminDashboardSearchResults" aria-expanded="false" />
+            <div class="dashboard-search-results" id="adminDashboardSearchResults" role="region" aria-label="Search results" aria-live="polite" hidden></div>
+          </form>
           <div class="topbar-actions">
-            <span class="school-name-label" data-school-name>School Name</span>
-            <span class="user-chip">Administrator</span>
-            <button class="btn btn-secondary" type="button" onclick="logout()">Logout</button>
+            <button class="term-chip" type="button" onclick="window.location.href='admin-settings.html'">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+              <span id="adminDashboardTerm">2026/2027 · 1st Term</span>
+            </button>
+            <button class="topbar-profile" type="button" onclick="window.location.href='admin-profile.html'">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>
+              <span>Administrator</span>
+            </button>
           </div>
         </header>
 
         <div class="content">
-          <section class="card smart-actions-card" aria-labelledby="adminSmartActionsTitle">
-            <div class="card-header">
-              <div><h3 id="adminSmartActionsTitle">Smart next steps</h3><p>Automatically surfaced items that may need your attention.</p></div>
-              <span class="smart-actions-badge">Updated from portal data</span>
-            </div>
-            <div id="adminSmartActions" class="smart-actions-list" aria-live="polite"></div>
-          </section>
-
-          <div class="stats-grid dashboard-stats-grid">
-            <div class="stat-card"><div class="small-label">Total Students</div><h3 id="totalStudents">0</h3></div>
-            <div class="stat-card"><div class="small-label">Total Teachers</div><h3 id="totalTeachers">0</h3></div>
-            <div class="stat-card"><div class="small-label">Total Classes</div><h3 id="totalClasses">0</h3></div>
-            <div class="stat-card"><div class="small-label">Total Subjects</div><h3 id="totalSubjects">0</h3></div>
-            <div class="stat-card"><div class="small-label">CBT Tests Taken</div><h3 id="cbtTests">0</h3></div>
-            <div class="stat-card"><div class="small-label">Academic Results</div><h3 id="academicResultsTotal">0</h3></div>
+          <div class="mobile-dashboard-header">
+            <img src="logo-white.svg" alt="" />
+            <div><strong>BLUSHIP MEDIA GROUP</strong><span data-school-name>School Name</span></div>
           </div>
 
-          <section class="dashboard-grid">
-            <div class="card">
-              <div class="card-header"><h3>Quick Actions</h3></div>
-              <div class="quick-grid dashboard-quick-grid">
-                <a class="quick-action" href="admin-students.html"><strong>Add / Manage</strong><span>Students</span></a>
-                <a class="quick-action" href="admin-teachers.html"><strong>Add / Manage</strong><span>Teachers</span></a>
-                <a class="quick-action" href="admin-cbt.html"><strong>View</strong><span>CBT Results</span></a>
-                <a class="quick-action" href="admin-academic-results.html"><strong>Open</strong><span>Academic Results</span></a>
-                <a class="quick-action" href="admin-settings.html"><strong>Configure</strong><span>School Settings</span></a>
-              </div>
-            </div>
+          <div class="stats-grid dashboard-stats-grid">
+            <article class="stat-card">
+              <span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg></span>
+              <div><div class="small-label">Total Students</div><h3 id="totalStudents">0</h3><p class="stat-trend" id="adminStudentTrend">Database total</p></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0M8 12l4 3 4-3"/></svg></span>
+              <div><div class="small-label">Total Teachers</div><h3 id="totalTeachers">0</h3><p class="stat-trend" id="adminTeacherTrend">Database total</p></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6M8 10h1M12 10h1M16 10h1"/></svg></span>
+              <div><div class="small-label">Total Classes</div><h3 id="totalClasses">0</h3><p class="stat-trend" id="adminClassTrend">Database total</p></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+              <div><div class="small-label">Total Subjects</div><h3 id="totalSubjects">0</h3><p class="stat-trend" id="adminSubjectTrend">Database total</p></div>
+            </article>
+          </div>
 
-            <div class="card">
-              <div class="card-header"><h3>School Overview</h3></div>
-              <div class="list">
-                <div class="list-item"><span>Active Academic Session</span><strong id="adminCurrentSession">Not set</strong></div>
-                <div class="list-item"><span>Available CBT Tests</span><strong id="adminCbtTestCount">0</strong></div>
-                <div class="list-item"><span>Students with Results</span><strong id="adminResultStudents">0</strong></div>
-                <div class="list-item"><span>Inactive Accounts</span><strong id="adminInactiveCount">0</strong></div>
-              </div>
-            </div>
+          <section class="dashboard-insights">
+            <article class="card performance-card">
+              <div class="card-header"><h3>Performance by Class</h3></div>
+              <div id="adminClassPerformance" class="class-performance"></div>
+            </article>
+            <article class="card pass-card">
+              <div class="card-header"><h3>Pass Rate</h3></div>
+              <div class="pass-ring" id="adminPassRing"><div><strong id="adminPassRate">0%</strong><span>Pass</span></div></div>
+              <div class="pass-legend"><span><i class="pass-dot"></i>Pass <b id="adminPassPercent">0%</b></span><span><i class="fail-dot"></i>Fail <b id="adminFailPercent">0%</b></span></div>
+            </article>
+            <article class="card pending-card">
+              <div class="card-header"><h3>Pending Attention Needed</h3></div>
+              <div id="adminSmartActions" class="smart-actions-list" aria-live="polite"></div>
+            </article>
           </section>
 
-          <section class="table-card">
-            <div class="card-header"><h3>Recent School Activities</h3><a class="text-link" href="admin-activities.html">View all</a></div>
+          <section class="table-card class-coverage-card">
+            <div class="card-header">
+              <div>
+                <h3>Class Results &amp; Report Remark Coverage</h3>
+                <p id="adminCoverageSession" class="muted"></p>
+              </div>
+              <a class="text-link" href="admin-academic-results.html">View results</a>
+            </div>
             <div class="table-wrapper">
               <table>
-                <thead><tr><th>Activity</th><th>Role</th><th>Person</th><th>Date</th></tr></thead>
-                <tbody id="adminRecentActivities"></tbody>
+                <thead><tr><th>Class</th><th>Total Students</th><th>With Results</th><th>Class Teacher Remarks</th><th>Head Teacher Remarks</th></tr></thead>
+                <tbody id="adminClassCoverage"></tbody>
               </table>
             </div>
           </section>
 
-          <section class="dashboard-grid">
-            <div class="table-card">
-              <div class="card-header"><h3>Class Population</h3><a class="text-link" href="admin-classes.html">Manage classes</a></div>
-              <div class="table-wrapper">
-                <table>
-                  <thead><tr><th>Class</th><th>Students</th><th>Teachers</th></tr></thead>
-                  <tbody id="adminClassPopulation"></tbody>
-                </table>
+          <section class="dashboard-bottom">
+            <article class="card quick-card">
+              <div class="card-header"><h3>Quick Actions</h3></div>
+              <div class="dashboard-quick-grid">
+                <a class="quick-action" href="admin-students.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add Student</span></a>
+                <a class="quick-action" href="admin-teachers.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add Teacher</span></a>
+                <a class="quick-action" href="admin-academic-results.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M5 20h14"/></svg><span>View Results</span></a>
+                <a class="quick-action" href="admin-classes.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add Class</span></a>
+                <a class="quick-action" href="admin-cbt.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>Create CBT Exam</span></a>
+                <a class="quick-action" href="admin-activities.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h10l6-4v10l-6-4H4z"/></svg><span>Activities</span></a>
               </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header"><h3>School Health</h3></div>
-              <div class="list">
-                <div class="list-item"><span>Active Classes</span><strong id="adminHealthClasses">0</strong></div>
-                <div class="list-item"><span>Active Subjects</span><strong id="adminHealthSubjects">0</strong></div>
-                <div class="list-item"><span>CBT Attempts</span><strong id="adminHealthCbt">0</strong></div>
-                <div class="list-item"><span>Recorded Notifications</span><strong id="adminHealthNotifications">0</strong></div>
+            </article>
+            <article class="card recent-card">
+              <div class="card-header"><h3>Recent Activity</h3><a class="text-link" href="admin-activities.html">View all</a></div>
+              <div id="adminRecentActivityCards" class="recent-activity-list"></div>
+              <div class="table-wrapper dashboard-activity-table">
+                <table><thead><tr><th>Activity</th><th>Role</th><th>Person</th><th>Date</th></tr></thead><tbody id="adminRecentActivities"></tbody></table>
               </div>
-            </div>
+            </article>
           </section>
+
+          <nav class="mobile-dashboard-nav" aria-label="Mobile navigation">
+            <a class="active" href="admin-dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></a>
+            <a href="admin-students.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/></svg><span>Students</span></a>
+            <a href="admin-teachers.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Teachers</span></a>
+            <a href="admin-classes.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M8 21v-7h8v7"/></svg><span>Classes</span></a>
+            <button type="button" data-mobile-menu aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>More</span></button>
+          </nav>
         </div>
       </main>
+    </div>
+
+    <div class="modal" id="adminStudentSearchModal" role="dialog" aria-modal="true" aria-labelledby="adminStudentSearchName">
+      <div class="modal-box admin-student-search-modal">
+        <button class="profile-modal-close" id="closeAdminStudentSearchModal" type="button" aria-label="Close student details">&times;</button>
+        <img id="adminStudentSearchPhoto" class="profile-modal-photo" alt="" />
+        <h2 id="adminStudentSearchName"></h2>
+        <p class="muted">Class: <strong id="adminStudentSearchClass"></strong></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="adminStudentSearchProfile" type="button">View Profile</button>
+        </div>
+      </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
