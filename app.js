@@ -67,6 +67,9 @@ function initializeSidebarInteractions() {
   sidebar.id = 'portalSidebar';
   const menuButton = sidebar.querySelector('[data-mobile-menu]');
   if (menuButton) menuButton.setAttribute('aria-controls', sidebar.id);
+  document.querySelectorAll('.mobile-dashboard-nav [data-mobile-menu]').forEach((button) => {
+    button.setAttribute('aria-controls', sidebar.id);
+  });
 
   let mobileButton = document.querySelector('.mobile-menu-trigger');
   if (!mobileButton) {
@@ -94,6 +97,10 @@ function initializeSidebarInteractions() {
     mobileButton: document.querySelector('.mobile-menu-trigger'),
     backdrop: document.querySelector('.mobile-menu-backdrop')
   });
+  const focusMobileMenuControl = () => {
+    (document.querySelector('.mobile-dashboard-nav [data-mobile-menu]')
+      || document.querySelector('.mobile-menu-trigger'))?.focus();
+  };
   const setMenuOpen = (isOpen) => {
     const { sidebar: currentSidebar, menuButton: currentMenuButton, mobileButton: currentMobileButton, backdrop } = currentElements();
     if (!currentSidebar || !currentMenuButton || !currentMobileButton || !backdrop) return;
@@ -110,6 +117,9 @@ function initializeSidebarInteractions() {
       currentMenuButton.title = isCollapsed ? 'Expand navigation' : 'Collapse navigation';
       currentMenuButton.textContent = isCollapsed ? '›' : '×';
       currentMobileButton.setAttribute('aria-expanded', 'false');
+      document.querySelectorAll('.mobile-dashboard-nav [data-mobile-menu]').forEach((button) => {
+        button.setAttribute('aria-expanded', 'false');
+      });
       return;
     }
     currentSidebar.classList.remove('collapsed');
@@ -122,6 +132,9 @@ function initializeSidebarInteractions() {
     currentMenuButton.textContent = isOpen ? '×' : '☰';
     currentMobileButton.setAttribute('aria-expanded', String(isOpen));
     currentMobileButton.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    document.querySelectorAll('.mobile-dashboard-nav [data-mobile-menu]').forEach((button) => {
+      button.setAttribute('aria-expanded', String(isOpen));
+    });
   };
   const syncMenuForViewport = () => {
     const currentSidebar = document.querySelector('.sidebar');
@@ -135,12 +148,18 @@ function initializeSidebarInteractions() {
   document.addEventListener('click', (event) => {
     const { sidebar: currentSidebar, menuButton: currentMenuButton, mobileButton: currentMobileButton, backdrop } = currentElements();
     if (!currentSidebar) return;
-    if (currentMenuButton && currentMenuButton.contains(event.target)) {
+    const dashboardMoreButton = event.target.closest?.('.mobile-dashboard-nav [data-mobile-menu]');
+    if (dashboardMoreButton) {
+      event.stopImmediatePropagation();
+      const isOpen = currentSidebar.classList.contains('mobile-open');
+      setMenuOpen(!isOpen);
+      dashboardMoreButton.setAttribute('aria-expanded', String(!isOpen));
+    } else if (currentMenuButton && currentMenuButton.contains(event.target)) {
       event.stopImmediatePropagation();
       const isDesktop = window.matchMedia('(min-width: 981px)').matches;
       const isOpen = isDesktop ? !currentSidebar.classList.contains('collapsed') : currentSidebar.classList.contains('mobile-open');
       setMenuOpen(!isOpen);
-      if (!isDesktop && isOpen) currentMobileButton?.focus();
+      if (!isDesktop && isOpen) focusMobileMenuControl();
     } else if (currentMobileButton && currentMobileButton.contains(event.target)) {
       event.stopImmediatePropagation();
       setMenuOpen(!currentSidebar.classList.contains('mobile-open'));
@@ -148,7 +167,7 @@ function initializeSidebarInteractions() {
     } else if (backdrop && backdrop.contains(event.target)) {
       event.stopImmediatePropagation();
       setMenuOpen(false);
-      currentMobileButton?.focus();
+      focusMobileMenuControl();
     } else if (!window.matchMedia('(min-width: 981px)').matches
       && event.target.closest?.('.sidebar nav a')) {
       setMenuOpen(false);
@@ -159,16 +178,81 @@ function initializeSidebarInteractions() {
     const currentSidebar = document.querySelector('.sidebar');
     if (event.key === 'Escape' && currentSidebar?.classList.contains('mobile-open')) {
       setMenuOpen(false);
-      document.querySelector('.mobile-menu-trigger')?.focus();
+      focusMobileMenuControl();
     }
   });
   syncMenuForViewport();
+}
+
+function initializeRoleMobileNavigation() {
+  const sidebar = document.querySelector('.sidebar');
+  const role = String(document.body.dataset.page || '').split('-')[0];
+  if (!sidebar || !['admin', 'student', 'teacher'].includes(role)) return;
+  if (document.querySelector('.mobile-dashboard-nav')) return;
+
+  const dashboardLinks = {
+    admin: [
+      ['Dashboard', 'admin-dashboard.html', ['admin-dashboard'], '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
+      ['Students', 'admin-students.html', ['admin-students'], '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/>'],
+      ['Teachers', 'admin-teachers.html', ['admin-teachers'], '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>'],
+      ['Classes', 'admin-classes.html', ['admin-classes'], '<path d="M3 21V8l9-5 9 5v13M8 21v-7h8v7"/>']
+    ],
+    teacher: [
+      ['Dashboard', 'teacher-dashboard.html', ['teacher-dashboard'], '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
+      ['Students', 'teacher-students.html', ['teacher-students'], '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/>'],
+      ['Teachers', 'teacher-profile.html', ['teacher-profile'], '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>'],
+      ['Classes', 'teacher-dashboard.html#teacherClassesCard', ['teacher-dashboard'], '<path d="M3 21V8l9-5 9 5v13M8 21v-7h8v7"/>']
+    ],
+    student: [
+      ['Dashboard', 'student-dashboard.html', ['student-dashboard'], '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
+      ['Students', 'student-subjects.html', ['student-subjects'], '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/>'],
+      ['Teachers', 'student-dashboard.html#studentNotifications', [], '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>'],
+      ['Classes', 'student-academic-results.html', ['student-academic-results'], '<path d="M3 21V8l9-5 9 5v13M8 21v-7h8v7"/>']
+    ]
+  };
+  const iconForMore = '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>';
+  const nav = document.createElement('nav');
+  nav.className = 'mobile-dashboard-nav';
+  nav.setAttribute('aria-label', 'Mobile navigation');
+  nav.innerHTML = `${dashboardLinks[role].map(([label, href, activePages, icon]) => `
+    <a class="${activePages.includes(document.body.dataset.page) ? 'active' : ''}" href="${href}">
+      <svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${label}</span>
+    </a>
+  `).join('')}<button type="button" data-mobile-menu aria-label="More" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">${iconForMore}</svg><span>More</span>
+  </button>`;
+  const mainPanel = document.querySelector('.main-panel');
+  if (mainPanel) mainPanel.appendChild(nav);
+}
+
+function initializeMobileRoleBranding() {
+  const page = String(document.body.dataset.page || '');
+  if (!/^(admin|student|teacher)-/.test(page) || document.querySelector('.mobile-dashboard-header')) return;
+  const content = document.querySelector('.main-panel .content');
+  if (!content) return;
+
+  const header = document.createElement('div');
+  header.className = 'mobile-role-brand';
+  const logo = document.createElement('img');
+  logo.src = document.querySelector('.sidebar-brand .brand-logo')?.getAttribute('src') || 'logo-white.svg';
+  logo.alt = '';
+  const copy = document.createElement('div');
+  const company = document.createElement('strong');
+  company.textContent = 'Bluship Media Group';
+  const schoolName = document.createElement('span');
+  schoolName.dataset.schoolName = '';
+  schoolName.textContent = 'School Name';
+  copy.append(company, schoolName);
+  header.append(logo, copy);
+  content.insertBefore(header, content.firstChild);
 }
 
 function initPortalApp() {
   attachGlobalActions();
   initializePasswordToggles();
   initializeSidebarNavigation();
+  initializeRoleMobileNavigation();
+  initializeMobileRoleBranding();
   initializeSidebarInteractions();
   initializeQuickNavigation();
   renderSchoolName();
@@ -470,36 +554,9 @@ function renderSchoolName() {
 }
 
 function initializeThemeToggle() {
-  const savedTheme = localStorage.getItem('schoolPortalTheme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const initialTheme = savedTheme === 'dark' || savedTheme === 'light'
-    ? savedTheme
-    : prefersDark ? 'dark' : 'light';
-  document.documentElement.dataset.theme = initialTheme;
-  document.documentElement.style.colorScheme = initialTheme;
-
-  if (document.getElementById('theme-toggle')) return;
-
-  const toggle = document.createElement('button');
-  toggle.id = 'theme-toggle';
-  toggle.className = 'theme-toggle';
-  toggle.type = 'button';
-  toggle.addEventListener('click', function () {
-    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('schoolPortalTheme', nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
-    document.documentElement.style.colorScheme = nextTheme;
-    updateThemeToggle(toggle, nextTheme);
-  });
-  document.body.appendChild(toggle);
-  updateThemeToggle(toggle, initialTheme);
-}
-
-function updateThemeToggle(toggle, theme) {
-  const targetTheme = theme === 'dark' ? 'light' : 'dark';
-  toggle.textContent = `Switch to ${targetTheme} mode`;
-  toggle.setAttribute('aria-label', `Switch to ${targetTheme} mode`);
-  toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  document.documentElement.dataset.theme = 'light';
+  document.documentElement.style.colorScheme = 'light';
+  document.querySelectorAll('#theme-toggle, [data-theme-toggle], .theme-toggle').forEach((toggle) => toggle.remove());
 }
 
 function applyCompanyBranding() {
@@ -508,11 +565,36 @@ function applyCompanyBranding() {
     document.title = `${companyName} | ${document.title}`;
   }
   const sidebar = document.querySelector('.sidebar');
-  if (sidebar && !sidebar.querySelector('.sidebar-company')) {
-    const company = document.createElement('p');
-    company.className = 'sidebar-company';
-    company.textContent = companyName;
-    sidebar.appendChild(company);
+  if (!sidebar) return;
+
+  const brand = sidebar.querySelector('.sidebar-brand');
+  if (brand) {
+    brand.querySelectorAll(':scope > span:not(.sidebar-brand-copy)').forEach((label) => label.remove());
+    if (!brand.querySelector('.sidebar-brand-copy')) {
+      const copy = document.createElement('span');
+      copy.className = 'sidebar-brand-copy';
+      companyName.split(' ').forEach((word) => {
+        const line = document.createElement('strong');
+        line.textContent = word.toUpperCase();
+        copy.appendChild(line);
+      });
+      brand.appendChild(copy);
+    }
+  }
+
+  if (!sidebar.querySelector('.sidebar-school')) {
+    const school = document.createElement('div');
+    school.className = 'sidebar-school';
+    const schoolName = document.createElement('span');
+    schoolName.dataset.schoolName = '';
+    schoolName.textContent = 'School Name';
+    const portalName = document.createElement('small');
+    const role = String(document.body.dataset.page || '').split('-')[0] || 'School';
+    portalName.textContent = `${role.replace(/^./, (letter) => letter.toUpperCase())} Portal`;
+    school.append(schoolName, portalName);
+    const header = sidebar.querySelector('.sidebar-header');
+    if (header) header.insertAdjacentElement('afterend', school);
+    else sidebar.insertBefore(school, sidebar.firstChild);
   }
 }
 
@@ -926,7 +1008,7 @@ function attachGlobalActions() {
     });
     menuBackdrop.addEventListener('click', () => {
       setMenuOpen(false);
-      mobileMenuBtn.focus();
+      (document.querySelector('.mobile-dashboard-nav [data-mobile-menu]') || mobileMenuBtn).focus();
     });
     window.addEventListener('resize', syncMenuForViewport);
     sidebar.querySelector('nav')?.addEventListener('click', (event) => {
@@ -935,7 +1017,7 @@ function attachGlobalActions() {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
         setMenuOpen(false);
-        mobileMenuBtn.focus();
+        (document.querySelector('.mobile-dashboard-nav [data-mobile-menu]') || mobileMenuBtn).focus();
       }
     });
   }
@@ -1213,9 +1295,16 @@ function initializeStudentNotifications() {
           saveData(data);
         }
         try {
-          if (window.PortalSync) await window.PortalSync.flush();
+          const errors = window.PortalSync ? await window.PortalSync.flush() : [];
+          if (errors.length) {
+            console.error('Could not save notification status before opening the linked page:', errors);
+            showErrorModal(`Could not save this notification status: ${errors[0]}`);
+            return;
+          }
         } catch (error) {
           console.error('Could not save notification status before opening the linked page:', error);
+          showErrorModal(`Could not save this notification status: ${error.message || String(error)}`);
+          return;
         }
         navigatePortal(actionUrl);
       });
@@ -1375,15 +1464,15 @@ function setSession(role, id) {
 
 async function logout() {
   showLoginLoader('Logging out...', false, true);
-  if (window.PortalSync) {
-    try {
-      await window.PortalSync.logout();
-    } catch (error) {
-      console.error('Could not complete server logout:', error);
-    }
+  try {
+    if (window.PortalSync) await window.PortalSync.logout();
+    localStorage.removeItem('schoolPortalSession');
+    navigatePortal('index.html', { replace: true });
+  } catch (error) {
+    console.error('Could not complete server logout:', error);
+    hideLoginLoader();
+    showErrorModal(`Could not log out safely: ${error.message || String(error)}`);
   }
-  localStorage.removeItem('schoolPortalSession');
-  navigatePortal('index.html', { replace: true });
 }
 
 function protectPage(expectedRole) {
@@ -1965,23 +2054,43 @@ function initCbtPage() {
   document.getElementById('cancelSubmit').addEventListener('click', () => closeModal('confirmSubmitModal'));
 }
 
-function submitCbt(state) {
+async function submitCbt(state) {
+  if (state.submitting) return false;
   if (state.submitted) return true;
-  state.submitted = true;
-  const result = computeCbtResult(state);
-  const data = loadData();
-  data.cbtResults = data.cbtResults || [];
-  const previousResult = data.cbtResults.findIndex((item) => item.studentId === result.studentId && item.testId === result.testId);
-  if (previousResult === -1) data.cbtResults.push(result);
-  else data.cbtResults[previousResult] = result;
-  addPortalNotification(data, getCurrentStudent(), 'cbt_result_ready',
-    `Your ${result.subject} CBT result is ready.`, result.student);
-  recordActivity(data, result.student, 'Student', `Completed ${result.testTitle}`);
-  saveData(data);
-  (window.PortalSync ? window.PortalSync.flush() : Promise.resolve()).then(() => {
+  state.submitting = true;
+  try {
+    if (!state.resultSavedLocally) {
+      const result = computeCbtResult(state);
+      const data = loadData();
+      data.cbtResults = data.cbtResults || [];
+      const previousResult = data.cbtResults.findIndex((item) => item.studentId === result.studentId && item.testId === result.testId);
+      if (previousResult === -1) data.cbtResults.push(result);
+      else data.cbtResults[previousResult] = result;
+      addPortalNotification(data, getCurrentStudent(), 'cbt_result_ready',
+        `Your ${result.subject} CBT result is ready.`, result.student);
+      recordActivity(data, result.student, 'Student', `Completed ${result.testTitle}`);
+      saveData(data);
+      state.resultSavedLocally = true;
+    } else {
+      saveData(loadData());
+    }
+
+    const errors = window.PortalSync ? await window.PortalSync.flush() : [];
+    if (errors.length) throw new Error(errors[0]);
+    state.submitted = true;
+    state.resultSavedLocally = false;
     navigatePortal('student-cbt-result.html');
-  });
-  return true;
+    return true;
+  } catch (error) {
+    const detail = error && error.message ? error.message : String(error);
+    const status = state.resultSavedLocally
+      ? 'Your result is saved on this device but could not be confirmed in the database. Retry submission when the connection is restored.'
+      : 'Your result could not be submitted.';
+    showErrorModal(`${status} ${detail}`);
+    return false;
+  } finally {
+    state.submitting = false;
+  }
 }
 
 function renderQuestion(state) {
@@ -3487,8 +3596,16 @@ function renderAdminDashboard() {
   document.getElementById('totalTeachers').textContent = String(data.teachers.filter((teacher) => teacher.status !== 'Inactive').length);
   document.getElementById('totalClasses').textContent = String(getActiveClasses(data).length);
   document.getElementById('totalSubjects').textContent = String(getActiveSubjects(data).length);
-  document.getElementById('cbtTests').textContent = String(data.cbtResults.length);
-  document.getElementById('academicResultsTotal').textContent = String(data.academicResults.length);
+  const activeStudents = data.students.filter((student) => student.status !== 'Inactive').length;
+  const activeTeachers = data.teachers.filter((teacher) => teacher.status !== 'Inactive').length;
+  if (document.getElementById('adminStudentTrend')) document.getElementById('adminStudentTrend').textContent = `${activeStudents} active in database`;
+  if (document.getElementById('adminTeacherTrend')) document.getElementById('adminTeacherTrend').textContent = `${activeTeachers} active in database`;
+  if (document.getElementById('adminClassTrend')) document.getElementById('adminClassTrend').textContent = `${getActiveClasses(data).length} active in database`;
+  if (document.getElementById('adminSubjectTrend')) document.getElementById('adminSubjectTrend').textContent = `${getActiveSubjects(data).length} active in database`;
+  if (document.getElementById('adminDashboardTerm')) {
+    const session = getCurrentSession(data);
+    document.getElementById('adminDashboardTerm').textContent = session ? `${session} · 1st Term` : 'Academic Term';
+  }
   if (document.getElementById('adminCurrentSession')) {
     document.getElementById('adminCurrentSession').textContent = getCurrentSession(data) || 'Not set';
   }
@@ -3541,6 +3658,256 @@ function renderAdminDashboard() {
           normalizeClassName(assigned) === normalizeClassName(className))).length;
       return `<tr><td>${escapeHtml(className)}</td><td>${students}</td><td>${teachers}</td></tr>`;
     }).join('') : '<tr><td colspan="3" class="empty-state">No active classes.</td></tr>';
+  }
+
+  const classPerformance = document.getElementById('adminClassPerformance');
+  if (classPerformance) {
+    const performance = getActiveClasses(data).map((className) => {
+      const rows = (data.academicResults || []).filter((result) =>
+        normalizeClassName(result.className) === normalizeClassName(className));
+      const average = rows.length
+        ? Math.round(rows.reduce((sum, result) => sum + Number(result.total || 0), 0) / rows.length)
+        : 0;
+      return { className, average, hasResults: rows.length > 0 };
+    }).filter((item) => item.hasResults).slice(0, 5);
+    classPerformance.innerHTML = performance.length ? performance.map((item) => `
+      <div class="performance-row performance-${item.average < 50 ? 'low' : item.average < 85 ? 'medium' : 'high'}">
+        <span>${escapeHtml(item.className)}</span>
+        <div class="performance-track"><div class="performance-fill" data-percent="${Math.min(100, Math.max(0, item.average))}"></div></div>
+        <span>${item.average}%</span>
+      </div>
+    `).join('') : '<div class="empty-state">No academic results recorded.</div>';
+    window.requestAnimationFrame(() => {
+      classPerformance.querySelectorAll('.performance-fill').forEach((fill) => {
+        fill.style.width = `${fill.dataset.percent}%`;
+      });
+    });
+  }
+
+  const classCoverageBody = document.getElementById('adminClassCoverage');
+  if (classCoverageBody) {
+    const coverageSession = getCurrentSession(data);
+    const coverageStudents = (data.students || []).filter((student) => student.status !== 'Inactive');
+    const studentById = new Map(coverageStudents.map((student) => [student.id, student]));
+    const coverageDetails = Object.entries(data.reportDetails || {});
+    const coverageCell = (count, total) => {
+      const percent = total ? Math.round(count / total * 100) : 0;
+      return `<td><strong>${count} / ${total}</strong><small>${percent}% of class</small></td>`;
+    };
+
+    if (document.getElementById('adminCoverageSession')) {
+      document.getElementById('adminCoverageSession').textContent = coverageSession
+        ? `Coverage for ${coverageSession} (all terms)`
+        : 'Coverage across available academic sessions';
+    }
+
+    classCoverageBody.innerHTML = getActiveClasses(data).map((className) => {
+      const classStudents = coverageStudents.filter((student) =>
+        normalizeClassName(student.className) === normalizeClassName(className));
+      const classStudentIds = new Set(classStudents.map((student) => student.id));
+      const hasCurrentSession = (session, student) => !coverageSession
+        || (session || student.session || '') === coverageSession;
+      const studentsWithResults = new Set((data.academicResults || [])
+        .filter((result) => {
+          const student = studentById.get(result.studentId);
+          return classStudentIds.has(result.studentId) && student && hasCurrentSession(result.session, student);
+        })
+        .map((result) => result.studentId));
+      const studentsWithTeacherRemarks = new Set();
+      const studentsWithHeadRemarks = new Set();
+
+      coverageDetails.forEach(([key, details]) => {
+        if (!details) return;
+        const [studentId, , session] = key.split('|');
+        const student = studentById.get(studentId);
+        if (!student || !classStudentIds.has(studentId) || !hasCurrentSession(session, student)) return;
+        if (String(details.teacherRemark || '').trim()) studentsWithTeacherRemarks.add(studentId);
+        if (String(details.headRemark || '').trim()) studentsWithHeadRemarks.add(studentId);
+      });
+
+      const total = classStudents.length;
+      return `<tr>
+        <td><strong>${escapeHtml(className)}</strong></td>
+        <td>${total}</td>
+        ${coverageCell(studentsWithResults.size, total)}
+        ${coverageCell(studentsWithTeacherRemarks.size, total)}
+        ${coverageCell(studentsWithHeadRemarks.size, total)}
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" class="empty-state">No active classes.</td></tr>';
+  }
+
+  const passRows = (data.academicResults || []).filter((result) =>
+    result.total !== '' && result.total !== null && result.total !== undefined
+    && Number.isFinite(Number(result.total))
+    && Number(result.total) >= 0 && Number(result.total) <= 100);
+  const passRate = passRows.length
+    ? Math.round(passRows.filter((result) => getReportGrade(Number(result.total)) !== 'F').length / passRows.length * 100)
+    : 0;
+  const passRing = document.getElementById('adminPassRing');
+  if (passRing) {
+    const passColor = passRate < 50 ? '#c62828' : passRate < 85 ? '#d18a00' : '#218739';
+    passRing.style.setProperty('--pass-angle', `${passRate * 3.6}deg`);
+    passRing.style.setProperty('--pass-color', passColor);
+  }
+  if (document.getElementById('adminPassRate')) document.getElementById('adminPassRate').textContent = `${passRate}%`;
+  if (document.getElementById('adminPassPercent')) document.getElementById('adminPassPercent').textContent = `${passRate}%`;
+  if (document.getElementById('adminFailPercent')) {
+    document.getElementById('adminFailPercent').textContent = `${passRows.length ? 100 - passRate : 0}%`;
+  }
+  if (document.getElementById('adminNotificationDot')) {
+    document.getElementById('adminNotificationDot').style.display = (data.notifications || []).length ? '' : 'none';
+  }
+
+  const recentCards = document.getElementById('adminRecentActivityCards');
+  if (recentCards) {
+    const activities = (data.activities || []).slice(0, 6);
+    recentCards.innerHTML = activities.length ? activities.map((activity) => `
+      <div class="recent-activity-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+        <div><strong>${escapeHtml(activity.activity || 'Portal activity')}</strong><span>${escapeHtml(activity.date || activity.timestamp || 'Recently')}</span></div>
+      </div>
+    `).join('') : '<div class="empty-state">No recent activities recorded.</div>';
+  }
+
+  const searchForm = document.getElementById('adminDashboardSearch');
+  if (searchForm && !searchForm.dataset.bound) {
+    searchForm.dataset.bound = 'true';
+    const searchInput = document.getElementById('adminGlobalSearch');
+    const searchResults = document.getElementById('adminDashboardSearchResults');
+    const studentSearchModal = document.getElementById('adminStudentSearchModal');
+    const studentSearchPhoto = document.getElementById('adminStudentSearchPhoto');
+    let selectedSearchStudentId = '';
+    const closeStudentSearchModal = () => {
+      closeModal('adminStudentSearchModal');
+      searchInput.focus();
+    };
+    const openStudentSearchModal = (studentId) => {
+      const student = loadData().students.find((item) => item.id === studentId);
+      if (!student) {
+        showToast('Student record could not be found. Search again.');
+        renderSearchMatches();
+        return;
+      }
+      selectedSearchStudentId = student.id;
+      document.getElementById('adminStudentSearchName').textContent = student.name || 'Student';
+      document.getElementById('adminStudentSearchClass').textContent = student.className || 'Not assigned';
+      studentSearchPhoto.src = student.photoDataUrl || 'logo.svg';
+      studentSearchPhoto.alt = student.photoDataUrl ? `${student.name || 'Student'} profile photo` : 'No profile photo';
+      searchResults.hidden = true;
+      searchInput.setAttribute('aria-expanded', 'false');
+      openModal('adminStudentSearchModal');
+      document.getElementById('closeAdminStudentSearchModal').focus();
+    };
+    document.getElementById('closeAdminStudentSearchModal').addEventListener('click', closeStudentSearchModal);
+    studentSearchModal.addEventListener('click', (event) => {
+      if (event.target === studentSearchModal) closeStudentSearchModal();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && studentSearchModal.classList.contains('open')) {
+        closeStudentSearchModal();
+      }
+    });
+    document.getElementById('adminStudentSearchProfile').addEventListener('click', () => {
+      if (!selectedSearchStudentId) return;
+      window.location.href = `admin-students.html?studentId=${encodeURIComponent(selectedSearchStudentId)}`;
+    });
+    const getSearchMatches = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) return [];
+      const currentData = loadData();
+      const candidates = [
+        ...(currentData.students || []).map((student) => ({
+          kind: 'student',
+          studentId: student.id,
+          label: student.name || student.id || 'Student',
+          detail: ['Student', student.id, student.className].filter(Boolean).join(' · '),
+          searchText: [student.name, student.id, student.className].filter(Boolean).join(' ').toLowerCase(),
+          href: 'admin-students.html'
+        })),
+        ...(currentData.teachers || []).map((teacher) => {
+          const assignedClasses = Array.isArray(teacher.assignedClasses)
+            ? teacher.assignedClasses
+            : [teacher.assignedClasses].filter(Boolean);
+          const classes = [...assignedClasses, teacher.className]
+            .filter(Boolean);
+          return {
+            label: teacher.name || teacher.id || 'Teacher',
+            detail: ['Teacher', teacher.id, classes.join(', ')].filter(Boolean).join(' · '),
+            searchText: [teacher.name, teacher.id, teacher.subject, ...classes].filter(Boolean).join(' ').toLowerCase(),
+            href: 'admin-teachers.html'
+          };
+        }),
+        ...getActiveClasses(currentData).map((className) => ({
+          label: className,
+          detail: 'Class',
+          searchText: className.toLowerCase(),
+          href: 'admin-classes.html'
+        }))
+      ];
+      return candidates
+        .filter((candidate) => candidate.searchText.includes(query))
+        .sort((first, second) => Number(!first.label.toLowerCase().startsWith(query))
+          - Number(!second.label.toLowerCase().startsWith(query)))
+        .slice(0, 8);
+    };
+    const renderSearchMatches = () => {
+      const query = searchInput.value.trim();
+      const matches = getSearchMatches();
+      searchResults.replaceChildren();
+      if (!query) {
+        searchResults.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+        return matches;
+      }
+      if (matches.length) {
+        matches.forEach((match) => {
+          const result = match.kind === 'student'
+            ? document.createElement('button')
+            : document.createElement('a');
+          result.className = 'dashboard-search-result';
+          if (match.kind === 'student') {
+            result.type = 'button';
+            result.addEventListener('click', () => openStudentSearchModal(match.studentId));
+          } else {
+            result.href = match.href;
+          }
+          const label = document.createElement('strong');
+          label.textContent = match.label;
+          const detail = document.createElement('small');
+          detail.textContent = match.detail;
+          result.append(label, detail);
+          searchResults.appendChild(result);
+        });
+      } else {
+        const emptyState = document.createElement('p');
+        emptyState.className = 'dashboard-search-empty';
+        emptyState.textContent = `No results found for "${query}".`;
+        searchResults.appendChild(emptyState);
+      }
+      searchResults.hidden = false;
+      searchInput.setAttribute('aria-expanded', 'true');
+      return matches;
+    };
+
+    searchInput.addEventListener('input', renderSearchMatches);
+    searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !searchResults.hidden) {
+        searchResults.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (!searchForm.contains(event.target) && !searchResults.hidden) {
+        searchResults.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+      }
+    });
+    searchForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const [match] = renderSearchMatches();
+      if (match?.kind === 'student') openStudentSearchModal(match.studentId);
+      else if (match) window.location.href = match.href;
+    });
   }
   renderSmartActions('adminSmartActions', getAdminSmartActions(data));
 }
@@ -3744,6 +4111,22 @@ function renderAdminStudents() {
   const renderProfileDetails = (details) => details.map(([label, value]) => `
     <div class="profile-detail"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(String(value || 'Not provided'))}</dd></div>
   `).join('');
+  const openStudentProfile = (student) => {
+    viewingStudentId = student.id;
+    document.getElementById('studentProfileName').textContent = student.name || 'Student';
+    document.getElementById('studentProfileId').textContent = `Student ID: ${student.id}`;
+    const photo = document.getElementById('studentProfilePhoto');
+    photo.src = student.photoDataUrl || 'logo.svg';
+    photo.alt = student.photoDataUrl ? `${student.name} profile photo` : 'No profile photo';
+    document.getElementById('studentProfileDetails').innerHTML = renderProfileDetails([
+      ['Password', 'Protected. Passwords cannot be viewed; use Edit profile to set a new one.'],
+      ['Class', student.className],
+      ['Date of birth', student.dateOfBirth],
+      ['Session', student.session],
+      ['Status', student.status || 'Active']
+    ]);
+    openModal('studentProfileModal');
+  };
   const openStudentEditor = (student) => {
     editingStudentId = student.id;
     document.getElementById('editStudentId').value = student.id;
@@ -3808,20 +4191,7 @@ function renderAdminStudents() {
         openStudentEditor(student);
         return;
       }
-      viewingStudentId = student.id;
-      document.getElementById('studentProfileName').textContent = student.name || 'Student';
-      document.getElementById('studentProfileId').textContent = `Student ID: ${student.id}`;
-      const photo = document.getElementById('studentProfilePhoto');
-      photo.src = student.photoDataUrl || 'logo.svg';
-      photo.alt = student.photoDataUrl ? `${student.name} profile photo` : 'No profile photo';
-      document.getElementById('studentProfileDetails').innerHTML = renderProfileDetails([
-        ['Password', 'Protected. Passwords cannot be viewed; use Edit profile to set a new one.'],
-        ['Class', student.className],
-        ['Date of birth', student.dateOfBirth],
-        ['Session', student.session],
-        ['Status', student.status || 'Active']
-      ]);
-      openModal('studentProfileModal');
+      openStudentProfile(student);
       return;
     }
     const deleteButton = event.target.closest('[data-student-delete]');
@@ -3986,6 +4356,15 @@ function renderAdminStudents() {
     compressImageFile(photoFile, 400).then(addStudent).catch((error) => showErrorModal(error.message));
   });
   renderRows();
+  const requestedStudentId = new URLSearchParams(window.location.search).get('studentId');
+  if (requestedStudentId) {
+    const requestedStudent = loadData().students.find((student) => student.id === requestedStudentId);
+    if (requestedStudent) {
+      studentFilter.value = requestedStudent.id;
+      renderRows();
+      openStudentProfile(requestedStudent);
+    }
+  }
 }
 
 function renderAdminTeachers() {
@@ -4524,7 +4903,8 @@ function renderAdminAcademicResults() {
 
   function fillStudents(selectedStudentId = '') {
     const list = loadData().students
-      .filter((student) => normalizeClassName(student.className) === classSelect.value && student.status !== 'Inactive')
+      .filter((student) => normalizeClassName(student.className) === classSelect.value
+        && (student.status !== 'Inactive' || student.id === selectedStudentId))
       .sort((first, second) => first.name.localeCompare(second.name));
     studentSelect.innerHTML = `<option value="">${list.length ? 'Select student' : 'No students in this class'}</option>`
       + list.map((student) => option(student.id, `${student.name} (${student.id})`)).join('');
@@ -4601,7 +4981,30 @@ function renderAdminAcademicResults() {
     }
     downloadElementPdf(card, `report-card-${student.name}-${termSelect.value}-${sessionSelect.value}.pdf`, 'portrait', event.currentTarget, 600);
   });
-  fillStudents();
+  const requestedStudentId = new URLSearchParams(window.location.search).get('studentId');
+  const requestedStudent = initialData.students.find((student) => student.id === requestedStudentId);
+  if (requestedStudent) {
+    const requestedClass = normalizeClassName(requestedStudent.className);
+    if (requestedClass && ![...classSelect.options].some((option) => option.value === requestedClass)) {
+      classSelect.add(new Option(requestedClass, requestedClass));
+    }
+    classSelect.value = requestedClass;
+    const studentResults = (initialData.academicResults || [])
+      .filter((result) => result.studentId === requestedStudent.id);
+    const resultSessions = new Set(studentResults.map((result) => result.session).filter(Boolean));
+    const preferredSession = [
+      getCurrentSession(initialData),
+      requestedStudent.session,
+      ...[...resultSessions].sort((first, second) => second.localeCompare(first))
+    ].find((session) => session && resultSessions.has(session));
+    if (preferredSession && [...sessionSelect.options].some((option) => option.value === preferredSession)) {
+      sessionSelect.value = preferredSession;
+    }
+    const preferredTerm = ['Third Term', 'Second Term', 'First Term'].find((term) =>
+      studentResults.some((result) => result.session === sessionSelect.value && result.term === term));
+    if (preferredTerm) termSelect.value = preferredTerm;
+  }
+  fillStudents(requestedStudent?.id || '');
   renderReport();
 }
 
